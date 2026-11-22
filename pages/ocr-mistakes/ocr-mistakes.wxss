@@ -18,6 +18,17 @@
   color: #A2967F;
 }
 
+.om-head__scan {
+  margin-left: auto;
+  font-size: 23rpx;
+  font-weight: 600;
+  color: #8A6A46;
+}
+
+.om-head__scan:active {
+  opacity: 0.6;
+}
+
 .om-head__sub {
   margin-top: 10rpx;
   font-size: 24rpx;

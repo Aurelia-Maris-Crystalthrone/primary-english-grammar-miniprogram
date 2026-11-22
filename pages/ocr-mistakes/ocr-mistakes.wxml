@@ -4,6 +4,7 @@
     <view class="om-head__row">
       <text class="title-sm serif">拍照错题</text>
       <text class="om-head__count">{{total}} 道</text>
+      <text class="om-head__scan" bindtap="onOpenScan">去拍一张 ›</text>
     </view>
     <text class="om-head__sub">这里只放题库里没有的题。认得出是原题的错题已经进「错题本」，在那边可以重做、练同类题。</text>
   </view>

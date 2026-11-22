@@ -11,12 +11,15 @@
     <text class="mk-head__sub">做错的题自动收录，按错误次数分成困难 / 中等 / 简单；做对一次就移出。做不对就先练同一个语法点的同类题。</text>
   </view>
 
-  <view class="mk-shot" bindtap="onGoScan">
+  <view class="mk-shot" bindtap="onGoOcrMistakes">
     <view class="mk-shot__body">
-      <text class="mk-shot__title">拍照批改的错题也收在这里</text>
-      <text class="mk-shot__desc">拍一张作业，认得出的原题直接进这本</text>
+      <view class="mk-shot__row">
+        <text class="mk-shot__title serif">拍照错题</text>
+        <text class="mk-shot__count" wx:if="{{ocrTotal}}">{{ocrTotal}} 道</text>
+      </view>
+      <text class="mk-shot__desc">{{ocrDesc}}</text>
     </view>
-    <text class="mk-shot__go">去拍</text>
+    <text class="mk-shot__go">查看</text>
   </view>
 
   <block wx:if="{{total}}">

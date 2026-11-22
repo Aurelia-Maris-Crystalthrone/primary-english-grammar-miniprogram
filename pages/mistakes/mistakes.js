@@ -3,6 +3,7 @@ const store = require("../../utils/store");
 const quiz = require("../../utils/quiz");
 const format = require("../../utils/format");
 const stageGuard = require("../../utils/stage-guard");
+const ocrStore = require("../../utils/ocr/store");
 
 const LEVEL_INFO = {
   hard: { label: "困难", hint: "错过 3 次以上，优先攻克", cls: "pill--red" },
@@ -15,12 +16,21 @@ Page({
     total: 0,
     groups: [],
     retryLabel: "",
+    ocrTotal: 0,
+    ocrDesc: "",
     stageAvailable: true,
     stageLabel: ""
   },
 
-  onGoScan() {
-    wx.navigateTo({ url: "/pages/scan/scan" });
+  // 拍照错题单独一本：认得出题库原题的已经并进这页，认不出的只能在那儿回看订正
+  onGoOcrMistakes() {
+    wx.navigateTo({ url: "/pages/ocr-mistakes/ocr-mistakes" });
+  },
+
+  stampOf(iso) {
+    if (!iso) return "";
+    const date = new Date(iso);
+    return (date.getMonth() + 1) + "月" + date.getDate() + "日";
   },
 
   onShow() {
@@ -30,7 +40,6 @@ Page({
 
   refresh() {
     const grouped = store.groupMistakes();
-    const self = this;
     const groups = [];
 
     ["hard", "medium", "easy"].forEach(function (key) {
@@ -67,10 +76,24 @@ Page({
     });
 
     const total = store.mistakeCount();
+
+    // 拍照错题的入口要能自己说清楚「有没有东西可看」
+    const ocrTotal = ocrStore.mistakesOf().length;
+    const records = ocrStore.listRecords();
+    const lastAt = records.length ? this.stampOf(records[0].at) : "";
+    let ocrDesc = "拍一张作业，认错的题会自动收在这里";
+    if (lastAt) {
+      ocrDesc = ocrTotal
+        ? "上次批改 " + lastAt + " · 认不出原题的收在这里"
+        : "上次批改 " + lastAt + " · 认出的原题已并入错题本";
+    }
+
     this.setData({
       total: total,
       groups: groups,
-      retryLabel: total ? (total > 15 ? "全部重做（取最难的 15 道）" : "全部重做（" + total + " 道）") : ""
+      retryLabel: total ? (total > 15 ? "全部重做（取最难的 15 道）" : "全部重做（" + total + " 道）") : "",
+      ocrTotal: ocrTotal,
+      ocrDesc: ocrDesc
     });
   },
 
