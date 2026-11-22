@@ -194,3 +194,46 @@
   margin-top: 20rpx;
   display: inline-flex;
 }
+
+/* ---------- 拍照批改入口 ---------- */
+.mk-shot {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin-bottom: 24rpx;
+  padding: 24rpx 26rpx;
+  border-radius: 22rpx;
+  background: #F7F3EA;
+  border: 1rpx solid #EDE4D3;
+}
+
+.mk-shot:active {
+  background: #F2EAD9;
+}
+
+.mk-shot__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.mk-shot__title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #6F5433;
+}
+
+.mk-shot__desc {
+  margin-top: 4rpx;
+  font-size: 21rpx;
+  color: #8C7A5E;
+}
+
+.mk-shot__go {
+  flex-shrink: 0;
+  padding: 10rpx 24rpx;
+  border-radius: 999rpx;
+  border: 1rpx solid #DCCBA8;
+  font-size: 22rpx;
+  color: #7A5C33;
+}

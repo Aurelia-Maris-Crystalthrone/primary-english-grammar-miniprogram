@@ -1,0 +1,50 @@
+<view class="page om">
+  <view class="om-head">
+    <text class="eyebrow">PHOTO WRONG</text>
+    <view class="om-head__row">
+      <text class="title-sm serif">拍照错题</text>
+      <text class="om-head__count">{{total}} 道</text>
+    </view>
+    <text class="om-head__sub">这里只放题库里没有的题。认得出是原题的错题已经进「错题本」，在那边可以重做、练同类题。</text>
+  </view>
+
+  <view class="om-jump" wx:if="{{matched}}">
+    <text class="om-jump__text">另有 {{matched}} 道原题错题收在错题本</text>
+    <view class="om-jump__btn" bindtap="onOpenMistakes">去错题本</view>
+  </view>
+
+  <block wx:if="{{total}}">
+    <view class="om-card" wx:for="{{items}}" wx:key="key">
+      <view class="om-card__head">
+        <text class="om-card__no">第 {{item.no}} 题 · {{item.at}}</text>
+        <text class="om-state om-state--{{item.stateCls}}">{{item.stateLabel}}</text>
+      </view>
+
+      <text class="om-card__stem">{{item.stem}}</text>
+
+      <view class="om-blank" wx:for="{{item.blanks}}" wx:for-item="blank" wx:key="no">
+        <text class="om-blank__student {{blank.ok ? 'om-blank__student--ok' : 'om-blank__student--bad'}}">{{blank.student}}</text>
+        <text class="om-blank__arrow" wx:if="{{!blank.ok && blank.answer}}">→</text>
+        <text class="om-blank__answer" wx:if="{{!blank.ok && blank.answer}}">{{blank.answer}}</text>
+      </view>
+
+      <view class="om-card__foot">
+        <text class="om-card__point" wx:if="{{item.point}}">{{item.point}}</text>
+        <text class="om-card__unit" wx:if="{{item.unitLabel}}">{{item.unitLabel}}</text>
+      </view>
+
+      <text class="om-card__reason" wx:if="{{item.reason}}">{{item.reason}}</text>
+
+      <view class="om-card__acts">
+        <view class="om-card__act" data-record="{{item.recordId}}" data-no="{{item.no}}" bindtap="onDone">订正好了</view>
+      </view>
+    </view>
+  </block>
+
+  <view class="empty" wx:else>
+    <view class="empty__mark">✓</view>
+    <text class="empty__title">没有拍照错题</text>
+    <text class="muted">拍一张作业试试，认错的题会自动收进来。</text>
+    <button class="btn btn--primary btn--block" bindtap="onOpenScan">去拍一张</button>
+  </view>
+</view>

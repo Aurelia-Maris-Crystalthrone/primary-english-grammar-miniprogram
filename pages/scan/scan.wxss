@@ -1,0 +1,430 @@
+/* 拍照批改页 */
+
+.scan {
+  padding-bottom: 96rpx;
+}
+
+/* ---------- 头部 ---------- */
+.sc-head {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 28rpx;
+}
+
+.sc-head .title {
+  margin-top: 8rpx;
+}
+
+.sc-head__sub {
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  line-height: 1.7;
+  color: #7A736A;
+}
+
+/* ---------- 选图 ---------- */
+.sc-shot__frame {
+  position: relative;
+  height: 320rpx;
+  margin-bottom: 28rpx;
+  border-radius: 20rpx;
+  background: #F7F3EA;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sc-shot__corner {
+  position: absolute;
+  width: 44rpx;
+  height: 44rpx;
+  border: 3rpx solid #C9B99B;
+}
+
+.sc-shot__corner--tl {
+  top: 24rpx;
+  left: 24rpx;
+  border-right: none;
+  border-bottom: none;
+  border-top-left-radius: 12rpx;
+}
+
+.sc-shot__corner--tr {
+  top: 24rpx;
+  right: 24rpx;
+  border-left: none;
+  border-bottom: none;
+  border-top-right-radius: 12rpx;
+}
+
+.sc-shot__corner--bl {
+  bottom: 24rpx;
+  left: 24rpx;
+  border-right: none;
+  border-top: none;
+  border-bottom-left-radius: 12rpx;
+}
+
+.sc-shot__corner--br {
+  bottom: 24rpx;
+  right: 24rpx;
+  border-left: none;
+  border-top: none;
+  border-bottom-right-radius: 12rpx;
+}
+
+.sc-shot__hint {
+  font-size: 24rpx;
+  color: #A2967F;
+}
+
+.sc-shot__tip {
+  display: block;
+  margin-top: 16rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: #A2967F;
+}
+
+/* ---------- 出错 ---------- */
+.sc-warn {
+  margin-top: 24rpx;
+  padding: 24rpx 28rpx;
+  border-radius: 20rpx;
+  background: #FBEAE8;
+  border: 1rpx solid #F0C9C5;
+}
+
+.sc-warn__text {
+  font-size: 25rpx;
+  line-height: 1.6;
+  color: #9E403C;
+}
+
+/* ---------- 说明 ---------- */
+.sc-note {
+  margin-top: 28rpx;
+  padding: 0 8rpx;
+  display: flex;
+  flex-direction: column;
+}
+
+.sc-note__title {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #6F6B63;
+  margin-bottom: 8rpx;
+}
+
+.sc-note__line {
+  font-size: 23rpx;
+  line-height: 1.9;
+  color: #8C857A;
+}
+
+/* ---------- 上次记录 ---------- */
+.sc-links {
+  margin-top: 32rpx;
+  padding-top: 24rpx;
+  border-top: 1rpx dashed #E7DFD1;
+}
+
+.sc-links__text {
+  font-size: 23rpx;
+  color: #A2967F;
+}
+
+.sc-links__row {
+  display: flex;
+  margin-top: 14rpx;
+}
+
+.sc-links__btn {
+  margin-right: 16rpx;
+  padding: 12rpx 24rpx;
+  border-radius: 999rpx;
+  border: 1rpx solid #E0D7C6;
+  font-size: 23rpx;
+  color: #7A5C33;
+}
+
+/* ---------- 识别中 ---------- */
+.sc-scan {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 140rpx 0 40rpx;
+}
+
+.sc-scan__pulse {
+  position: relative;
+  width: 160rpx;
+  height: 160rpx;
+  margin-bottom: 48rpx;
+}
+
+.sc-scan__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2rpx solid #D9C9A8;
+  animation: sc-pulse 1.8s ease-out infinite;
+}
+
+.sc-scan__ring--slow {
+  animation-delay: 0.9s;
+}
+
+@keyframes sc-pulse {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.1);
+    opacity: 0;
+  }
+}
+
+.sc-scan__title {
+  font-size: 40rpx;
+  color: #2E2A26;
+}
+
+.sc-scan__sub {
+  margin-top: 12rpx;
+  font-size: 25rpx;
+  color: #7A736A;
+}
+
+.sc-scan__tip {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #B0A692;
+}
+
+/* ---------- 结果头 ---------- */
+.sc-score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16rpx 0 32rpx;
+}
+
+.sc-score__big {
+  display: flex;
+  align-items: flex-end;
+  margin-top: 12rpx;
+}
+
+.sc-score__num {
+  font-size: 128rpx;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -4rpx;
+  color: #2E2A26;
+}
+
+.sc-score__pct {
+  font-size: 40rpx;
+  line-height: 1.2;
+  color: #8A6A46;
+  margin-left: 6rpx;
+}
+
+.sc-score__unit {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #8C857A;
+}
+
+.sc-score__row {
+  display: flex;
+  align-items: center;
+  margin-top: 20rpx;
+}
+
+.sc-score__count {
+  margin-left: 16rpx;
+  font-size: 23rpx;
+  color: #8C857A;
+}
+
+.sc-score__why {
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  color: #9E7B3C;
+}
+
+/* ---------- 题格 ---------- */
+.sc-cells {
+  margin-top: 8rpx;
+}
+
+.sc-cell {
+  margin-bottom: 20rpx;
+  padding: 26rpx 28rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #EFE9DD;
+  border-radius: 24rpx;
+}
+
+.sc-cell__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sc-cell__no {
+  font-size: 22rpx;
+  letter-spacing: 1rpx;
+  color: #A2967F;
+}
+
+.sc-state {
+  height: 44rpx;
+  padding: 0 20rpx;
+  border-radius: 999rpx;
+  font-size: 23rpx;
+  font-weight: 600;
+  line-height: 44rpx;
+}
+
+.sc-state--ok {
+  color: #37634A;
+  background: #E9F1E7;
+}
+
+.sc-state--bad {
+  color: #9E403C;
+  background: #FBEAE8;
+}
+
+.sc-state--half {
+  color: #7A5C33;
+  background: #F4E9D6;
+}
+
+.sc-state--skip {
+  color: #6F6B63;
+  background: #F5F3EE;
+}
+
+.sc-cell__stem {
+  display: block;
+  margin-top: 16rpx;
+  font-size: 28rpx;
+  line-height: 1.65;
+  color: #2E2A26;
+}
+
+/* ---------- 空 ---------- */
+.sc-blanks {
+  margin-top: 14rpx;
+}
+
+.sc-blank {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin-top: 8rpx;
+}
+
+.sc-blank__no {
+  width: 36rpx;
+  font-size: 21rpx;
+  color: #B0A692;
+}
+
+.sc-blank__student {
+  font-size: 27rpx;
+  font-weight: 600;
+}
+
+.sc-blank__student--ok {
+  color: #37634A;
+}
+
+.sc-blank__student--bad {
+  color: #9E403C;
+  text-decoration: line-through;
+  text-decoration-color: #D9A7A3;
+}
+
+.sc-blank__student--skip {
+  color: #A2967F;
+  font-style: italic;
+}
+
+.sc-blank__arrow {
+  margin: 0 12rpx;
+  font-size: 24rpx;
+  color: #B0A692;
+}
+
+.sc-blank__answer {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #2E2A26;
+}
+
+.sc-blank__doubt {
+  margin-left: 12rpx;
+  padding: 2rpx 12rpx;
+  border-radius: 999rpx;
+  font-size: 19rpx;
+  color: #7A5C33;
+  background: #F4E9D6;
+}
+
+/* ---------- 题格脚 ---------- */
+.sc-cell__foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 16rpx;
+}
+
+.sc-cell__point {
+  margin-right: 12rpx;
+  font-size: 21rpx;
+  color: #8A6A46;
+}
+
+.sc-cell__unit {
+  margin-right: 12rpx;
+  font-size: 21rpx;
+  color: #8C857A;
+}
+
+.sc-cell__flag {
+  font-size: 21rpx;
+  color: #B0A692;
+}
+
+.sc-cell__acts {
+  display: flex;
+  margin-top: 18rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx dashed #EFE9DD;
+}
+
+.sc-cell__act {
+  margin-right: 28rpx;
+  font-size: 23rpx;
+  color: #7A5C33;
+}
+
+/* ---------- 底部 ---------- */
+.sc-acts {
+  margin-top: 32rpx;
+}
+
+.sc-acts .btn-row {
+  margin-top: 16rpx;
+}
+
+.sc-cell__hint {
+  font-size: 21rpx;
+  color: #B0A692;
+}

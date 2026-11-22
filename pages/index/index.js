@@ -146,6 +146,10 @@ Page({
     wx.switchTab({ url: "/pages/map/map" });
   },
 
+  onGoScan() {
+    wx.navigateTo({ url: "/pages/scan/scan" });
+  },
+
   onGoMistakes() {
     wx.switchTab({ url: "/pages/mistakes/mistakes" });
   },

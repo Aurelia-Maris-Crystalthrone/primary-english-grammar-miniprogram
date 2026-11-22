@@ -58,6 +58,15 @@
       </view>
     </view>
 
+    <view class="shot-card" bindtap="onGoScan">
+      <view class="shot-card__body">
+        <text class="shot-card__eyebrow">PHOTO CHECK</text>
+        <text class="shot-card__title serif">拍张作业，自动批改</text>
+        <text class="shot-card__desc">填空题按空判对错，做错的直接收进错题本</text>
+      </view>
+      <view class="shot-card__go">拍一张</view>
+    </view>
+
     <view class="section-head">
       <text class="section-head__title">学习闭环</text>
       <text class="section-head__note">过一关 → 刷题 → 错题重做</text>

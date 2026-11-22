@@ -11,6 +11,14 @@
     <text class="mk-head__sub">做错的题自动收录，按错误次数分成困难 / 中等 / 简单；做对一次就移出。做不对就先练同一个语法点的同类题。</text>
   </view>
 
+  <view class="mk-shot" bindtap="onGoScan">
+    <view class="mk-shot__body">
+      <text class="mk-shot__title">拍照批改的错题也收在这里</text>
+      <text class="mk-shot__desc">拍一张作业，认得出的原题直接进这本</text>
+    </view>
+    <text class="mk-shot__go">去拍</text>
+  </view>
+
   <block wx:if="{{total}}">
     <view class="mk-actions">
       <button class="btn btn--primary btn--block" bindtap="onRetryAll">{{retryLabel}}</button>

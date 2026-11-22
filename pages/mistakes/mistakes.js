@@ -19,6 +19,10 @@ Page({
     stageLabel: ""
   },
 
+  onGoScan() {
+    wx.navigateTo({ url: "/pages/scan/scan" });
+  },
+
   onShow() {
     if (!stageGuard.apply(this)) return;
     this.refresh();

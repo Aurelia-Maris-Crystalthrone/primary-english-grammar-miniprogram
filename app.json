@@ -7,7 +7,9 @@
     "pages/profile/profile",
     "pages/level/level",
     "pages/quiz/quiz",
-    "pages/rank/rank"
+    "pages/rank/rank",
+    "pages/scan/scan",
+    "pages/ocr-mistakes/ocr-mistakes"
   ],
   "window": {
     "backgroundTextStyle": "dark",

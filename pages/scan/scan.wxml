@@ -1,0 +1,130 @@
+<view class="page scan">
+
+  <!-- ========== 1. 选图 ========== -->
+  <block wx:if="{{phase === 'pick'}}">
+    <view class="sc-head">
+      <text class="eyebrow">PHOTO CHECK</text>
+      <text class="title serif">拍照批改</text>
+      <text class="sc-head__sub">拍一张写好的作业，自动认出每道题、每个空，逐空判对错。认错的题可以点一下改判，做错的会收进错题本。</text>
+    </view>
+
+    <view class="card sc-shot">
+      <view class="sc-shot__frame">
+        <view class="sc-shot__corner sc-shot__corner--tl"></view>
+        <view class="sc-shot__corner sc-shot__corner--tr"></view>
+        <view class="sc-shot__corner sc-shot__corner--bl"></view>
+        <view class="sc-shot__corner sc-shot__corner--br"></view>
+        <text class="sc-shot__hint">一页拍一张，字迹清楚、别反光</text>
+      </view>
+
+      <button class="btn btn--primary btn--block" bindtap="onPick">拍一张作业</button>
+      <text class="sc-shot__tip">也可以从相册里选一张已经拍好的照片</text>
+    </view>
+
+    <view class="sc-warn" wx:if="{{error}}">
+      <text class="sc-warn__text">{{error}}</text>
+    </view>
+
+    <view class="sc-note">
+      <text class="sc-note__title">能看到什么</text>
+      <text class="sc-note__line">· 填空题按空判：3 个空对了 2 个，会显示「部分对 2/3」</text>
+      <text class="sc-note__line">· 认得出是题库原题的，判分用题库答案，不用模型现算的</text>
+      <text class="sc-note__line">· 没看清的字不会瞎猜，那一空标成「没看清」，不算错</text>
+      <text class="sc-note__line">· 拍照成绩单独记账，不进关卡进度和排行榜</text>
+    </view>
+
+    <view class="sc-links" wx:if="{{hasRecord}}">
+      <text class="sc-links__text">上次批改：{{lastAt}}</text>
+      <view class="sc-links__row">
+        <view class="sc-links__btn" bindtap="onOpenOcrMistakes">拍照错题</view>
+        <view class="sc-links__btn" bindtap="onOpenMistakes">错题本</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- ========== 2. 识别中 ========== -->
+  <block wx:elif="{{phase === 'scanning'}}">
+    <view class="sc-scan">
+      <view class="sc-scan__pulse">
+        <view class="sc-scan__ring"></view>
+        <view class="sc-scan__ring sc-scan__ring--slow"></view>
+      </view>
+      <text class="sc-scan__title serif">{{phaseText}}</text>
+      <text class="sc-scan__sub">{{progress || '正在把照片送到云端批改'}}</text>
+      <text class="sc-scan__tip">题多的时候要十几秒，先别退出</text>
+    </view>
+  </block>
+
+  <!-- ========== 3. 结果 ========== -->
+  <block wx:else>
+    <view class="sc-score">
+      <text class="eyebrow">RESULT</text>
+      <view class="sc-score__big">
+        <text class="sc-score__num">{{head.percent}}</text>
+        <text class="sc-score__pct">%</text>
+      </view>
+      <text class="sc-score__unit">{{head.unitText}}</text>
+      <view class="sc-score__row">
+        <text class="pill pill--{{head.tone === 'green' ? 'green' : (head.tone === 'yellow' ? 'gold' : 'red')}}">{{head.label}}</text>
+        <text class="sc-score__count">{{head.countText}}</text>
+      </view>
+      <text class="sc-score__why" wx:if="{{result.qualityReason}}">{{result.qualityReason}}</text>
+    </view>
+
+    <view class="sc-cells">
+      <view class="sc-cell" wx:for="{{cells}}" wx:key="no">
+        <view class="sc-cell__head">
+          <text class="sc-cell__no">第 {{item.no}} 题</text>
+          <view
+            class="sc-state sc-state--{{item.stateCls}}"
+            data-no="{{item.no}}"
+            data-state="{{item.state}}"
+            bindtap="onCycle"
+          >{{item.stateLabel}}</view>
+        </view>
+
+        <text class="sc-cell__stem">{{item.stem}}</text>
+
+        <view class="sc-blanks">
+          <view
+            class="sc-blank"
+            wx:for="{{item.blanks}}"
+            wx:for-item="blank"
+            wx:key="no"
+            data-no="{{item.no}}"
+            data-blank="{{blank.no}}"
+            data-cls="{{blank.cls}}"
+            bindtap="onToggleBlank"
+          >
+            <text class="sc-blank__no" wx:if="{{item.blanks.length > 1}}">{{blank.no}}</text>
+            <text class="sc-blank__student sc-blank__student--{{blank.cls}}">{{blank.student}}</text>
+            <text class="sc-blank__arrow" wx:if="{{blank.cls !== 'ok' && blank.answer}}">→</text>
+            <text class="sc-blank__answer" wx:if="{{blank.cls !== 'ok' && blank.answer}}">{{blank.answer}}</text>
+            <text class="sc-blank__doubt" wx:if="{{blank.doubt}}">字迹可能认错</text>
+          </view>
+        </view>
+
+        <view class="sc-cell__foot">
+          <text class="sc-cell__point" wx:if="{{item.point}}">{{item.point}}</text>
+          <text class="sc-cell__unit" wx:if="{{item.unitLabel}}">{{item.unitLabel}}</text>
+          <text class="sc-cell__flag" wx:if="{{item.edited}}">已改判</text>
+          <text class="sc-cell__flag" wx:elif="{{!item.matched}}">课外题</text>
+        </view>
+
+        <view class="sc-cell__acts">
+          <view class="sc-cell__act" data-no="{{item.no}}" bindtap="onRetryOne">重认这道</view>
+          <text class="sc-cell__hint">点状态或点空都能改</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="sc-acts">
+      <button class="btn btn--primary btn--block" bindtap="onRescan">再拍一张</button>
+      <view class="btn-row">
+        <button class="btn btn--ghost" bindtap="onOpenOcrMistakes">拍照错题</button>
+        <button class="btn btn--ghost" bindtap="onOpenMistakes">错题本</button>
+      </view>
+    </view>
+  </block>
+
+</view>

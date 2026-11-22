@@ -1,0 +1,9 @@
+{
+  "name": "solve",
+  "version": "1.0.0",
+  "description": "拍照识题：下载图 → 转 base64 → 调视觉模型 → 交回原文",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
