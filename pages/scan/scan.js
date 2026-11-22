@@ -197,7 +197,8 @@ Page({
 
   /* ---------- 结果页操作 ---------- */
 
-  // 点状态胶囊：对 → 错 → 部分对 → 没看清 → 对
+  // 点状态胶囊：对 → 错 → 没看清 → 对
+  // 「部分对」不在循环里：它是每个空推导出来的，要让某题变成部分对，去点具体的那一个空
   onCycle(e) {
     const no = Number(e.currentTarget.dataset.no);
     const state = String(e.currentTarget.dataset.state || "");
