@@ -73,9 +73,18 @@
   border-bottom-right-radius: 12rpx;
 }
 
+.sc-shot__hints {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 56rpx;
+}
+
 .sc-shot__hint {
   font-size: 24rpx;
+  line-height: 1.8;
   color: #A2967F;
+  text-align: center;
 }
 
 .sc-shot__tip {

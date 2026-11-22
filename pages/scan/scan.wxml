@@ -14,7 +14,10 @@
         <view class="sc-shot__corner sc-shot__corner--tr"></view>
         <view class="sc-shot__corner sc-shot__corner--bl"></view>
         <view class="sc-shot__corner sc-shot__corner--br"></view>
-        <text class="sc-shot__hint">一页拍一张，字迹清楚、别反光</text>
+        <view class="sc-shot__hints">
+          <text class="sc-shot__hint">一页拍一张，字迹清楚、别反光</text>
+          <text class="sc-shot__hint">答案写在横线上方，别压住印刷的字</text>
+        </view>
       </view>
 
       <button class="btn btn--primary btn--block" bindtap="onPick">拍一张作业</button>
