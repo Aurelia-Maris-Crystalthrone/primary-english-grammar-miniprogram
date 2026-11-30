@@ -39,6 +39,9 @@ function takeNo(raw, index, used) {
 
 function normalizeType(raw) {
   const text = String(raw === undefined || raw === null ? "" : raw).toLowerCase();
+  // 判断题必须排在 correct 前面：题型原文常写「judge and correct」，
+  // 先撞上 /correct/ 就会被当成自由题走模型兜底，判分就不可复现了。
+  if (/judge|tick|判断|正误|对错|true\s*or\s*false/.test(text)) return "judge";
   if (FREE_TYPES[text]) return text;
   if (text === "fill" || text === "choice" || text === "other") return text;
   if (/choice|select|选择/.test(text)) return "choice";
@@ -139,6 +142,51 @@ function rawBlanksOf(item) {
 }
 
 /**
+ * 判断改错题（Read, judge and correct：判断划线词对不对，对的打勾、错的写正确词）。
+ * 作答处是句子正下方那条横线，学生要么打个勾，要么写一个词。
+ *
+ * 必须抢在 judgeBlank 的「没写就 pending」「没答案就 pending」两个分支之前：
+ *   · 打勾的学生 student 不是空，但 answer 天然为空；
+ *   · 划线词本来就对时，标准答案就是「不用改」，没有词可填。
+ * 两种情况都会被老分支吃掉，判成「没看清」。
+ *
+ * 判不出来一律 pending，绝不替学生补一个勾 —— 猜出来的对错不可复现，
+ * 而且写进错题本是要给孩子看的。
+ */
+function judgeTickBlank(blank) {
+  const student = blank.student;
+  const right = blank.answer;
+  const ticked = answer.isTick(student);
+  // answer 写成勾也代表「划线词正确」：模型偶尔用 √ 表示不用改
+  const mustChange = !!right && !answer.isTick(right);
+
+  if (!student) {
+    return Object.assign({}, blank, { ok: null, state: score.STATE.PENDING, why: "empty" });
+  }
+  // 横线上只有涂改、省略号之类，读不出是什么：算没看清，不能当写错
+  if (!ticked && !answer.canon(student)) {
+    return Object.assign({}, blank, { ok: null, state: score.STATE.PENDING, why: "unreadable" });
+  }
+  if (ticked) {
+    if (!mustChange) {
+      return Object.assign({}, blank, { ok: true, state: score.STATE.RIGHT, via: "code" });
+    }
+    // 打了勾但这个词其实要改：学生判断错了，把该改成的词带出去给他看
+    return Object.assign({}, blank, { ok: false, state: score.STATE.WRONG, via: "code", doubt: false });
+  }
+  if (mustChange && answer.sameAnswer(student, right)) {
+    return Object.assign({}, blank, { ok: true, state: score.STATE.RIGHT, via: "code" });
+  }
+  // 该改却写错了，或者本来不用改却动了笔，都是错
+  return Object.assign({}, blank, {
+    ok: false,
+    state: score.STATE.WRONG,
+    via: "code",
+    doubt: mustChange ? answer.suspect(student, right) : false
+  });
+}
+
+/**
  * 判一个空。
  *  - 学生没写 → 没作答，不算对也不算错
  *  - 字面等价 → 对（这是绝大多数情况，且完全可复现）
@@ -149,6 +197,7 @@ function judgeBlank(blank, type, modelState) {
   const student = blank.student;
   const right = blank.answer;
 
+  if (type === "judge") return judgeTickBlank(blank);
   if (!student) {
     return Object.assign({}, blank, { ok: null, state: score.STATE.PENDING, why: "empty" });
   }
@@ -176,13 +225,28 @@ function judgeBlank(blank, type, modelState) {
  * 题干匹配回题库后，用题库的答案当判分依据。
  * 只有空数对得上才替换：题库把多空答案存在一个字段里，空数不一致时没法安全对齐。
  */
-function bankAnswersOf(question, blanks) {
+function bankAnswersOf(question, blanks, type) {
+  // 题库 4145 道里没有「判断划线词」这类题，硬套只会把 √ 覆盖成某个单词
+  if (type === "judge") return null;
   const raw = String(question.answerText || "");
   if (!raw) return null;
   const parts = answer.splitBlanks(raw);
   if (parts.length !== blanks.length) return null;
   if (parts.some(function (one) { return !one; })) return null;
   return parts;
+}
+
+/**
+ * 判断题的题干必须是纯印刷句子。
+ * 模型在这类卷子上最容易犯两个错：把横线上的手写并进题干、或者在句子中间凭空插一个
+ * _____（判断改错的作答横线在句子正下方，根本不在句子里）。所以让它单给一个 sentence
+ * 字段，带下划线就不认，退回 questionText 再把下划线抹掉 ——
+ * 宁可少一处空位标记，也不给孩子看一句被改写过的题干。
+ */
+function judgeStemOf(item, fallback) {
+  const clean = textOf(item.sentence || item.printedLine || item.printed, TEXT_MAX);
+  if (clean && clean.indexOf("_") < 0) return clean;
+  return fallback.replace(/_{2,}/g, "");
 }
 
 /** 模型吐的题目列表 → 可直接渲染的题格 */
@@ -192,23 +256,32 @@ function normalize(items) {
   const usedNo = {};
 
   list.forEach(function (item, index) {
-    const stem = textOf(
+    const rawStem = textOf(
       item.questionText || item.question_text || item.stem,
       TEXT_MAX
     );
     // 题干都没有，说明这条是模型写坏的，留着只会污染分母
-    if (!stem) return;
+    if (!rawStem) return;
 
     const no = takeNo(item.questionNo !== undefined ? item.questionNo : item.no, index, usedNo);
-    const type = normalizeType(item.type || item.questionType);
+    let type = normalizeType(item.type || item.questionType);
     const blanks = rawBlanksOf(item);
-    const found = match.find(stem);
+    // 模型常把判断改错标成 fill 或 correct。只要有一个空是勾，就按判断题判：
+    // √ 会被 canon 洗成空串，不这么做，学生明明打了勾却会被判成「没作答」。
+    if (type !== "judge" && blanks.some(function (b) {
+      return answer.isTick(b.student) || answer.isTick(b.answer);
+    })) {
+      type = "judge";
+    }
+    const stem = type === "judge" ? judgeStemOf(item, rawStem) : rawStem;
+    // 判断题不挂题库：题库里没有这类题，挂错 id 会把 √ 当学生答案写进原生错题本
+    const found = type === "judge" ? null : match.find(stem);
     const node = match.resolveNode(item.point || "");
 
     let basis = blanks;
     let answerFrom = "model";
     if (found) {
-      const bank = bankAnswersOf(found.question, blanks);
+      const bank = bankAnswersOf(found.question, blanks, type);
       if (bank) {
         basis = blanks.map(function (blank, i) {
           return Object.assign({}, blank, { answer: bank[i], bankAnswer: bank[i] });

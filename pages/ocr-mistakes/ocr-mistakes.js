@@ -6,6 +6,7 @@
 
 const ocrStore = require("../../utils/ocr/store");
 const score = require("../../utils/ocr/score");
+const answer = require("../../utils/ocr/answer");
 
 Page({
   data: {
@@ -46,7 +47,9 @@ Page({
           blanks: (cell.blanks || []).map(function (blank) {
             return {
               no: blank.no,
-              student: blank.student || "（没写）",
+              student: blank.student
+                ? (answer.isTick(blank.student) ? "✓" : blank.student)
+                : "（没写）",
               answer: blank.answer || "",
               ok: blank.ok === true
             };

@@ -270,7 +270,13 @@ check("提示词带上了全部分类", dataset.CATEGORIES.every(function (c) {
 }), "有分类没进提示词");
 check("提示词给了空白题的输出结构", built.indexOf('"blanks"') >= 0, "没说清楚怎么给每个空");
 check("提示词要求照抄学生原文", built.indexOf("一个字都不要改") >= 0, "没强调照抄");
-check("提示词禁止参考卷面批改痕迹", built.indexOf("不作为判断依据") >= 0, "没禁止看对勾叉号");
+check("提示词禁止参考老师的批改痕迹", built.indexOf("不作为判断依据") >= 0, "没禁止看老师的勾叉");
+check("提示词要求把学生打的勾抄成答案", built.indexOf("作答横线") >= 0 && built.indexOf("抄成") >= 0,
+  "没说学生画的勾怎么抄");
+check("提示词把印刷单词排除在学生答案外", built.indexOf("都不是学生答案") >= 0, "没说印刷词不是答案");
+check("提示词说清了判断题的判分口径", built.indexOf("judge") >= 0 && built.indexOf("answer 留空") >= 0,
+  "没加判断题规则");
+check("提示词禁止在题干里凭空插空位", built.indexOf("绝不要在句子中间插入") >= 0, "题干还可能被污染");
 check("提示词要求知识点从名单里挑", built.indexOf("原样照抄") >= 0, "没要求照抄知识点");
 check("续写提示词说清了不要重复", prompt.CONTINUE_PROMPT.indexOf("不要再重复") >= 0, "续写会重复前文");
 const oneP = prompt.onePrompt(3, 10);
@@ -410,6 +416,119 @@ check("多页合并后错题数正确", mergedPages.wrongCells.length === 1, mer
 
 // 10) 完全读不出 JSON
 check("读不出 JSON 时返回 null", parse.parse("我不太确定这张图") === null, "没返回 null");
+
+/* ================= 六之二、判断题 ================= */
+
+// Read, judge and correct 这类题：学生对的打勾、错的在句子下方的横线上写正确词。
+// 这张卷子（2026-11 实测）6 题全对，却被判成「2 题没看清 + 2 题错」，
+// 根因是这类题没有题型语义，被打勾的学生填成空答案、被印刷词冒充了学生答案。
+
+console.log("\n— 判断题 —");
+
+["√", "✓", "✔", "☑", "✅", "✓\uFE0F"].forEach(function (t) {
+  check("认得出勾：" + t, answer.isTick(t), "没认出");
+});
+["v", "V", "bored", "", "√ bored", "x", "……"].forEach(function (t) {
+  check("不把「" + t + "」当勾", !answer.isTick(t), "误认成勾");
+});
+
+function judgeOne(student, right, type, extra) {
+  const q = {
+    questionNo: "1",
+    questionText: "The news about the hybrid rice was very exciting.",
+    type: type || "judge",
+    blanks: [{ no: 1, student: student, answer: right }],
+    point: "形容词",
+    explanation: "e"
+  };
+  if (extra) Object.assign(q, extra);
+  return parse.parse(JSON.stringify({ questions: [q] }));
+}
+function judgeCell(student, right, type, extra) {
+  return judgeOne(student, right, type, extra).cells[0];
+}
+
+const tickOK = judgeCell("√", "");
+check("打勾、划线词本来就对 → 对", tickOK.state === "right" && tickOK.hit === 1 && tickOK.total === 1,
+  tickOK.state + " " + tickOK.hit + "/" + tickOK.total);
+
+const tickBad = judgeCell("√", "boring");
+check("打勾、其实该改词 → 错", tickBad.state === "wrong" && tickBad.blanks[0].answer === "boring",
+  tickBad.state);
+
+check("answer 也写成勾 → 对", judgeCell("√", "√").state === "right", judgeCell("√", "√").state);
+check("学生写对词 → 对", judgeCell("interesting", "interesting").state === "right",
+  judgeCell("interesting", "interesting").state);
+check("学生写错词 → 错", judgeCell("boryng", "boring").state === "wrong",
+  judgeCell("boryng", "boring").state);
+check("本来不用改却动了笔 → 错", judgeCell("boring", "").state === "wrong",
+  judgeCell("boring", "").state);
+check("勾和词写在一起 → 按写词判", judgeCell("√ bored", "boring").state === "wrong",
+  judgeCell("√ bored", "boring").state);
+
+const tickEmpty = judgeOne("", "boring");
+check("没打勾也没写字 → 没看清，不猜",
+  tickEmpty.cells[0].state === "pending" && tickEmpty.cells[0].blanks[0].why === "empty",
+  tickEmpty.cells[0].state);
+check("判断题没看清不进分母", tickEmpty.judged === 0 && tickEmpty.total === 1,
+  tickEmpty.judged + "/" + tickEmpty.total);
+check("没有标准答案也不替学生补勾", judgeCell("", "").state === "pending",
+  judgeCell("", "").state);
+
+const garbled = judgeCell("……", "boring");
+check("横线上只有涂改乱码 → 没看清",
+  garbled.state === "pending" && garbled.blanks[0].why === "unreadable", garbled.state);
+
+// 模型经常把这类题标成 fill / correct：只要有勾就必须按判断题走，
+// 否则 √ 会被 canon 洗成空串，学生明明的作答变成「没作答」
+check("题型标成 fill 但有勾 → 仍按判断题判", judgeCell("√", "", "fill").type === "judge" &&
+  judgeCell("√", "", "fill").state === "right", judgeCell("√", "", "fill").type);
+check("题型标成 correct 但有勾 → 仍按判断题判", judgeCell("√", "", "correct").type === "judge" &&
+  judgeCell("√", "", "correct").state === "right", judgeCell("√", "", "correct").type);
+
+check("题型词 judge and correct 归到 judge", parse.normalizeType("judge and correct") === "judge",
+  parse.normalizeType("judge and correct"));
+check("题型词 判断对错 归到 judge", parse.normalizeType("判断对错") === "judge",
+  parse.normalizeType("判断对错"));
+check("普通改错题不被判断题抢走", parse.normalizeType("correct") === "correct",
+  parse.normalizeType("correct"));
+
+// 题干污染：模型把表头那条作答横线当成了句中填空，写成 science is int_____ and interested
+const dirtyStem = parse.parse(JSON.stringify({ questions: [{
+  questionNo: "1", questionText: "Actually, science is int_____ and interested.", type: "judge",
+  blanks: [{ no: 1, student: "interesting", answer: "interesting" }], explanation: "e"
+}] })).cells[0];
+check("判断题题干里的下划线会被抹掉", dirtyStem.stem.indexOf("_") < 0, dirtyStem.stem);
+const cleanStem = parse.parse(JSON.stringify({ questions: [{
+  questionNo: "1", questionText: "Actually, science is int_____ and interested.", type: "judge",
+  sentence: "Actually, science is cool and interested.",
+  blanks: [{ no: 1, student: "interesting", answer: "interesting" }], explanation: "e"
+}] })).cells[0];
+check("有干净句子就用干净句子当题干", cleanStem.stem === "Actually, science is cool and interested.",
+  cleanStem.stem);
+
+// 判断题不挂题库：挂错 id 会把 √ 当学生答案写进原生错题本
+const judgeBank = parse.parse(JSON.stringify({ questions: [{
+  questionNo: "1", questionText: bankQ.prompt, type: "judge",
+  blanks: [{ no: 1, student: "√", answer: "" }], explanation: "e"
+}] })).cells[0];
+check("判断题不挂题库 id", judgeBank.questionId === "", judgeBank.questionId);
+check("判断题的判定不来自题库", judgeBank.answerFrom === "model", judgeBank.answerFrom);
+
+// 这张卷子的整卷回归：6 题全对就该 100%
+const paper = parse.parse(JSON.stringify({ questions: [
+  ["Newton was interested in how things move.", "√", ""],
+  ["The news about the hybrid rice was very exciting.", "√", ""],
+  ["It's not bored for scientists to explore the unknown.", "boring", "boring"],
+  ["Actually, science is cool and interested.", "interesting", "interesting"],
+  ["We were surprised to know that Einstein loved music.", "√", ""],
+  ["The young scientist felt very exciting when his rocket finally went into the sky.", "excited", "excited"]
+].map(function (row, i) {
+  return { questionNo: String(i + 1), questionText: row[0], type: "judge",
+    blanks: [{ no: 1, student: row[1], answer: row[2] }], explanation: "e" };
+}) }));
+check("这张卷子 6 题全对应判 100%", paper.percent === 100 && paper.judged === 6,
+  paper.percent + "% · judged " + paper.judged);
 
 /* ================= 七、修复工具 ================= */
 
@@ -691,6 +810,22 @@ check("单独点一个空能改成对", page.data.cells[2].hit === 2,
 check("整题随之变全对", page.data.cells[2].state === "right", page.data.cells[2].state);
 check("整题变对后百分比上升", page.data.head.percent === 100,
   beforeBlank + "% → " + page.data.head.percent + "%");
+
+// 判断题：学生打的勾要显示成 ✓（不是原样的 √，也不能是「（没写）」）
+const judgePage = makePage();
+ocrStore.clearAll();
+judgePage.show(parse.parse(JSON.stringify({ questions: [
+  { questionNo: "1", questionText: "He is a teacher.", type: "judge",
+    blanks: [{ no: 1, student: "√", answer: "" }], explanation: "e" },
+  { questionNo: "2", questionText: "The news was very exciting.", type: "judge",
+    blanks: [{ no: 1, student: "√", answer: "exciting" }], explanation: "e" }
+] })));
+check("结果页把学生打的勾显示成 ✓", judgePage.data.cells[0].blanks[0].student === "✓",
+  judgePage.data.cells[0].blanks[0].student);
+check("判对的判断题不显示正确答案", judgePage.data.cells[0].blanks[0].answer === "",
+  judgePage.data.cells[0].blanks[0].answer);
+check("打勾判错的题带出该改成的词", judgePage.data.cells[1].blanks[0].answer === "exciting",
+  judgePage.data.cells[1].blanks[0].answer);
 
 ocrStore.clearAll();
 

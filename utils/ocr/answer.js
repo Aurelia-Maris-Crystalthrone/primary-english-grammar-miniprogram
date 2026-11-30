@@ -188,6 +188,23 @@ function joinBlanks(list) {
   return (list || []).join(" / ");
 }
 
+// 学生打的勾有各种字形：手写 √、印刷 ✓、粗 ✔、方框 ☑、emoji ✅，还常跟一个
+// 变体选择符（U+FE0E/FE0F），先剥掉再判。
+// 故意不认 v / V：学生真写单词时 v 就是字母，认了会把答案判成勾。
+const TICK_CHARS = "\u221a\u2713\u2714\u2611\u2705";
+const TICK_ONE = new RegExp("[" + TICK_CHARS + "]");
+const TICK_ALL = new RegExp("[" + TICK_CHARS + "]", "g");
+
+// 只有「整个格子就是一个勾」才算勾。「√ bored」这种勾+词要按写了词处理，
+// 否则学生明明写了错的词，也会被当成打了个勾。
+function isTick(text) {
+  const raw = String(text === null || text === undefined ? "" : text)
+    .replace(/[\uFE0E\uFE0F]/g, "")
+    .trim();
+  if (!raw || !TICK_ONE.test(raw)) return false;
+  return raw.replace(TICK_ALL, "").replace(/[\s.,;:!?，。；：！？、"']/g, "") === "";
+}
+
 // 单个答案是否等价（大小写、缩写、英美拼写、标点、空格、数词）
 function sameAnswer(student, answer) {
   const a = canon(student);
@@ -264,6 +281,7 @@ module.exports = {
   splitBlanks: splitBlanks,
   joinBlanks: joinBlanks,
   suspect: suspect,
+  isTick: isTick,
   editDistance: editDistance,
   foldHandwriting: foldHandwriting,
   normalizeApostrophe: normalizeApostrophe,

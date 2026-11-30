@@ -8,6 +8,7 @@ const store = require("../../utils/store");
 const channel = require("../../utils/ocr/channel");
 const ocrStore = require("../../utils/ocr/store");
 const score = require("../../utils/ocr/score");
+const answer = require("../../utils/ocr/answer");
 
 const STATE_VIEW = {
   right: { label: "对", cls: "ok" },
@@ -291,7 +292,10 @@ function viewOf(cell) {
     .map(function (blank) {
       return {
         no: blank.no,
-        student: blank.student || "（没写）",
+        // 判断题学生是打勾作答的，√ 直接显示成 ✓ 更像卷面，也不至于被当成乱码
+        student: blank.student
+          ? (answer.isTick(blank.student) ? "✓" : blank.student)
+          : "（没写）",
         answer: blank.answer || "",
         cls: blank.ok === true ? "ok" : (blank.ok === false ? "bad" : "skip"),
         // 只差一个易混字符：多半是手写认错了，提示用户看一眼，别直接记成错题
