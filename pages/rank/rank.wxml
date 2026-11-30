@@ -62,7 +62,8 @@
           <text wx:else class="serif">{{item.rank}}</text>
         </view>
         <image wx:if="{{item.avatar}}" class="rk-row__avatar" src="{{item.avatar}}" mode="aspectFill" />
-        <view wx:else class="rk-row__avatar rk-row__avatar--emoji">🙂</view>
+        <!-- 兜底头像跟 utils/account.js 的 DEFAULT_AVATAR 保持一致，别两处各写一个 -->
+        <view wx:else class="rk-row__avatar rk-row__avatar--emoji">🐣</view>
         <view class="rk-row__body">
           <view class="rk-row__name-line">
             <text class="rk-row__name">{{item.name}}</text>

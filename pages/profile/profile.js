@@ -5,9 +5,13 @@ const cloud = require("../../utils/cloud");
 const session = require("../../utils/session");
 const stageGuard = require("../../utils/stage-guard");
 
+// 云端档案的昵称上限是 20（cloudfunctions/login 里 slice(0,20)）。
+// 本机先按同一个上限截断，否则本机存 30 字、榜单显示 20 字，家长会以为没保存上。
+const NAME_MAX = 20;
+
 Page({
   data: {
-    user: { id: "", name: "", avatar: "", emoji: "🐣" },
+    user: { id: "", name: "", avatar: "", emoji: account.DEFAULT_AVATAR },
     card: { points: 0, cleared: 0, mistakes: 0, answered: 0 },
     totalLevels: dataset.LEVELS.length,
     cloudEnabled: false,
@@ -33,7 +37,7 @@ Page({
         id: user.id || "",
         name: user.name || "",
         avatar: user.avatar || "",
-        emoji: user.emoji || "🐣"
+        emoji: user.emoji || account.DEFAULT_AVATAR
       },
       card: card,
       cloudEnabled: cloud.enabled(),
@@ -70,21 +74,33 @@ Page({
   },
 
   onNameBlur(event) {
-    const value = String((event.detail && event.detail.value) || "").trim();
-    if (!value) {
+    const raw = String((event.detail && event.detail.value) || "").trim();
+    // 清空就静默丢掉会让人一头雾水（输入框自己弹回旧值），所以明说一句
+    if (!raw) {
       this.refresh();
+      this.toast("昵称不能为空");
       return;
     }
-    if (value === this.data.user.name) return;
+    const cut = raw.length > NAME_MAX;
+    const value = cut ? raw.slice(0, NAME_MAX) : raw;
+    if (value === this.data.user.name) {
+      if (cut) this.refresh();
+      return;
+    }
 
     account.update({ name: value });
     this.refresh();
-    wx.showToast({ title: "已保存", icon: "none" });
+    this.toast(cut ? "昵称最多 " + NAME_MAX + " 个字" : "已保存");
 
     const app = typeof getApp === "function" ? getApp() : null;
     if (app && typeof app.syncName === "function") {
       app.syncName(value).then(() => this.refresh()).catch(function () {});
     }
+  },
+
+  toast(title) {
+    if (typeof wx === "undefined" || !wx.showToast) return;
+    wx.showToast({ title: String(title || "").slice(0, 40), icon: "none" });
   },
 
   onRetryLogin() {

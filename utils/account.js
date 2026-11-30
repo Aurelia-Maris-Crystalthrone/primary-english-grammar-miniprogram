@@ -105,6 +105,7 @@ function displayName(user) {
 
 module.exports = {
   KEY: KEY,
+  DEFAULT_AVATAR: DEFAULT_AVATAR,
   state: state,
   current: current,
   currentId: currentId,

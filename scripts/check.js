@@ -1,4 +1,5 @@
 // 页面逻辑自测（在 Node 里模拟小程序运行环境）
+const fs = require("fs");
 const path = require("path");
 const root = path.resolve(__dirname, "..");
 
@@ -313,6 +314,28 @@ check("个人页昵称回填", profile.data.user.name === "小语", profile.data
 check("个人页显示本机模式", profile.data.loggedIn === false && profile.data.accountText === "本机模式",
   profile.data.accountText);
 check("个人页有积分", profile.data.card.points >= 0, JSON.stringify(profile.data.card));
+check("默认头像只有一处定义", account.DEFAULT_AVATAR === "🐣" && profile.data.user.emoji === account.DEFAULT_AVATAR,
+  profile.data.user.emoji);
+check("昵称空值不写入并提示", (function () {
+  const before = account.current().name;
+  lastToast = "";
+  profile.onNameBlur({ detail: { value: "   " } });
+  return account.current().name === before && lastToast.indexOf("不能为空") >= 0;
+})(), lastToast);
+check("昵称超长按 20 字截断", (function () {
+  lastToast = "";
+  profile.onNameBlur({ detail: { value: "一".repeat(30) } });
+  return account.current().name.length === 20 && lastToast.indexOf("20") >= 0;
+})(), account.current().name.length + " 字 / " + lastToast);
+check("昵称正常保存", (function () {
+  lastToast = "";
+  profile.onNameBlur({ detail: { value: "小语" } });
+  return account.current().name === "小语" && lastToast === "已保存";
+})(), lastToast);
+check("排行榜兜底头像与常量一致", (function () {
+  const wxml = fs.readFileSync(path.join(root, "pages/rank/rank.wxml"), "utf8");
+  return wxml.indexOf("🐣") >= 0 && wxml.indexOf("🙂") < 0;
+})(), "榜单里还留着另一个默认头像");
 
 /* ---------------- 讲义 ---------------- */
 const handout = require(path.join(root, "utils/handout.js"));

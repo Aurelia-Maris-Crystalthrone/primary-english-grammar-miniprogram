@@ -12,6 +12,7 @@
       <input
         class="me-name"
         type="nickname"
+        maxlength="20"
         value="{{user.name}}"
         placeholder="点这里填昵称"
         placeholder-class="me-name__ph"
