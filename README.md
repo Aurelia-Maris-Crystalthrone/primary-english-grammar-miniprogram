@@ -22,14 +22,28 @@
 | 错题本 | 按错误次数分 困难(≥3) / 中等(2) / 简单(1)；每道题可「重做这道」或「练 5 道同类题」；全部重做（最多 15 道）、手动移出 |
 | 成长 | 积分（通关 +10 / 修正错题 +3 / 完成一轮 +5）、连续天数、累计作答、徽章、六册进度、清空本机记录 |
 | 排行榜 | 全站最高分总榜（前 50）、我的排名 / 我的积分、下拉刷新、更新时间、前三名奖牌、昵称脱敏开关、空态与异常重试；需配置云开发 |
-| 我的 | 微信头像 / 昵称填写、账号状态（微信登录 / 本机模式）、战绩概览、排行榜与数据说明入口 |
+| 我的 | 头像（微信头像 / 相册兜底，可同步上排行榜）、昵称填写、账号状态（微信登录 / 本机模式）、战绩概览、排行榜与数据说明入口 |
 
 ## 本机学员（一机一位）
 
 - 小程序没有自己的账号体系，`utils/account.js` 把学员存在本机，**一台手机对应一位学员**，不做多孩子切换。
-- 头像用 `open-type="chooseAvatar"`、昵称用 `input type="nickname"`，都是微信原生填写能力，不需要后端；头像会存进小程序用户目录，避免临时路径过期。
+- 头像用 `open-type="chooseAvatar"`、昵称用 `input type="nickname"`，都是微信原生填写能力。另有一条**相册兜底通道**（`wx.chooseMedia`）：微信头像选择器在隐私声明没勾的环境里会被直接禁用且不报错，那时只能靠相册换头像。
+- 头像存两份：`avatar` 是本机路径（`wxfile://usr/...`，离线秒开），`avatarCloud` 是云存储 fileID（上榜与换设备回填用）。本机图优先显示，坏了自动退回云端那份。
+- **改 `utils/account.js` 时 `blankUser()` 与 `pickUser()` 必须同时改**：`pickUser` 是白名单重建，漏一个字段它每次 `current()` 都会被丢掉。
+- 换头像会删掉上一个落在用户目录里的文件，避免只增不减。
 - 学习档案与错题本只有一份（`grammar.profile.v2.u1` / `grammar.mistakes.v2.u1`）。
 - 旧版「多学员」数据升级时保留当时正在使用的那位，其余丢弃；更早的单档数据会自动搬给这位学员（`account.migrated` 标记）。
+
+### 隐私声明（头像点了没反应先查这里）
+
+微信公众平台 → 设置 → 服务内容声明 → 用户隐私保护指引，必须勾选：
+
+- 「收集你的昵称、头像」—— 对应 `chooseAvatar` 与 `input type="nickname"`
+- 「收集你选中的照片或视频信息」—— 对应相册通道
+
+**没勾选时微信会直接禁用这两个组件，不弹窗、不报错**，表现就是「点了没反应」。
+
+其它两条排查项：基础库需 ≥ 2.21.2（`open-type="chooseAvatar"` 的下限）；云存储权限需保持「所有用户可读，仅创建者可写」，否则别人在榜单上看不到你的头像（`<image src="cloud://...">` 自 2.3.0 起直接支持云文件 ID，不需要 `getTempFileURL`）。
 
 ## 微信登录与线上排行榜（可选，需要云开发）
 
@@ -49,8 +63,9 @@
 | --- | --- |
 | 身份 | openid 一律取自 `cloud.getWXContext().OPENID`，前端不传、也不依赖本地登录态 |
 | 写入 | `pages/quiz` 每轮结算后调 `uploadScore(store.scoreCard().points)`；云端以 openid 为 `_id`，**只保留历史最高分**，昵称/头像仅在本次传了合法 `cloud://` / `https` 值时更新 |
+| 头像上榜 | 换完头像立刻调一次 `uploadScore`（积分为 0 时跳过，第一轮练习结算会自然带上），否则要等下次结算才可见。上传路径 `avatars/{openid}-{时间戳}.jpg` —— 用 openid 不用 `account.id`，后者恒为 `u1` 会让所有用户互相覆盖 |
 | 读取 | `getLeaderboard` 按 `score` 降序取前 50，并回传 `myOpenid`；前端据此标出「我」并算我的排名 |
-| 昵称展示 | 页面「展示我的昵称和头像」开关默认关闭，关闭时统一显示「用户***」；偏好存本机 `grammar.rank.consent.v1` |
+| 昵称展示 | 页面「展示我的昵称和头像」开关默认关闭，关闭时统一显示「用户***」+ 默认头像；**但自己那一行始终显示自己的头像**（开关管的是「给别人看什么」），偏好存本机 `grammar.rank.consent.v1` |
 | 更新时间 | 取全表最新一条的 `updatedAt`，不是第 1 名那条 |
 | 出参 | `{ success, data:[{_id, score, updatedAt, nickName, avatarUrl}], myOpenid }`，不含手机号 |
 
@@ -77,7 +92,7 @@
 | `_id` | string | 云开发自动生成 |
 | `openid` | string | 唯一身份，取自 `cloud.getWXContext()`，**绝不接受前端传入** |
 | `unionid` | string | 绑了微信开放平台才有，否则为空 |
-| `nickName` / `avatar` | string | 昵称会同步；头像需先传云存储（`chooseAvatar` 的本地路径存了没用） |
+| `nickName` / `avatar` | string | 昵称会同步（上限 20 字）；`avatar` 存 `wx.cloud.uploadFile` 换来的 `cloud://` fileID —— `chooseAvatar` 给的本地路径存了没用，云函数白名单会丢掉 |
 | `phone` / `phoneMasked` | string | **可选**，只有主动绑手机号时才有 |
 | `createdAt` / `updatedAt` / `lastLoginAt` | date | 用 `db.serverDate()`，别用客户端时间 |
 | `loginCount` | number | 累计登录次数 |

@@ -1,18 +1,27 @@
 // 简易排行榜（getLeaderboard / uploadScore 方案）前端封装
 const session = require("./session");
+const account = require("./account");
 const cloud = require("./cloud");
+
+// 上榜参数单独抽出来，因为头像该用哪一份太容易搞错：
+// account.avatar 是本机 wxfile://，云函数白名单会直接丢掉；只有 avatarCloud 才有意义。
+// 顺序：调用方显式传入 > 本机云头像 > 登录态里服务端返回的那份。
+function buildPayload(currentScore, userInfo) {
+  const s = session.current();
+  const user = account.current() || {};
+  return {
+    score: Number(currentScore) || 0,
+    nickName: (userInfo && userInfo.nickName) || (s && s.nickName) || "",
+    avatarUrl: (userInfo && userInfo.avatarUrl) || user.avatarCloud || (s && s.avatar) || ""
+  };
+}
 
 // 上传 / 更新当前用户最高分
 async function uploadScore(currentScore, userInfo) {
   // init() 幂等，保证云 SDK 已就绪，不依赖 app.js onLaunch 的执行时序
   if (!cloud.enabled() || !cloud.init()) return { ok: false, reason: "cloud-off" };
 
-  const s = session.current();
-  const payload = {
-    score: Number(currentScore) || 0,
-    nickName: (userInfo && userInfo.nickName) || (s && s.nickName) || "",
-    avatarUrl: (userInfo && userInfo.avatarUrl) || (s && s.avatar) || ""
-  };
+  const payload = buildPayload(currentScore, userInfo);
 
   try {
     const res = await wx.cloud.callFunction({ name: "uploadScore", data: payload });
@@ -46,4 +55,4 @@ async function getRank() {
   }
 }
 
-module.exports = { uploadScore, getRank };
+module.exports = { uploadScore, getRank, buildPayload };

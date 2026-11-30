@@ -6,6 +6,10 @@
   </view>
 
   <view class="rk-me">
+    <view class="rk-me__avatar">
+      <image wx:if="{{me.avatarSrc}}" class="rk-me__avatar-img" src="{{me.avatarSrc}}" mode="aspectFill" binderror="onMeAvatarError" />
+      <text wx:else class="rk-me__avatar-emoji">{{me.emoji}}</text>
+    </view>
     <view class="rk-me__left">
       <text class="rk-me__label">我的排名</text>
       <view class="rk-me__rank">

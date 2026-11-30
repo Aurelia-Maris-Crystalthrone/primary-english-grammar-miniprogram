@@ -22,7 +22,10 @@ function localMe() {
     id: user.id || "u1",
     name: account.displayName(user),
     avatar: user.avatar || "",
-    emoji: user.emoji || "🐣",
+    avatarCloud: user.avatarCloud || "",
+    // 本机图优先（离线也能显示），没有就退回云端 fileID —— 换设备后只剩云端那份
+    avatarSrc: user.avatar || user.avatarCloud || "",
+    emoji: user.emoji || account.DEFAULT_AVATAR,
     points: card.points,
     cleared: card.cleared,
     answered: card.answered,
@@ -70,6 +73,8 @@ Page({
   onShow() {
     // 排行榜是全站积分，内容不随学段变化，只同步导航栏标题
     stageGuard.syncTitle();
+    // 头像/昵称可能刚在「我的」页改过；data.me 只在模块加载时算过一次，不刷新会一直显示旧的
+    this.setData({ me: localMe() });
     this.loadBoard();
   },
 
@@ -108,6 +113,7 @@ Page({
       const list = board.list;
       const myOpenid = board.myOpenid || "";
       const showName = Boolean(self.data.authorized);
+      const meAvatar = localMe().avatarSrc;
       const rows = list.map(function (item, i) {
         const rank = i + 1;
         const me = Boolean(myOpenid && item._id === myOpenid);
@@ -120,7 +126,9 @@ Page({
           rawName: rawName,
           rawAvatar: rawAvatar,
           name: showName ? rawName : "用户***",
-          avatar: showName ? rawAvatar : "",
+          // 自己的头像始终给自己看：这个开关管的是「给别人看什么」，不涉及隐私。
+          // 关着时连自己都看不到，就会以为头像根本没换成功。
+          avatar: me ? (rawAvatar || meAvatar) : (showName ? rawAvatar : ""),
           totalScore: Number(item.score) || 0,
           me: me,
           medal: rank <= 3 ? MEDALS[rank - 1] : ""
@@ -173,10 +181,12 @@ Page({
 
     // 纯前端即时切换：只重映射已加载的 rows，不重新请求云端
     // （旧写法会 await 一次云函数，网络慢/失败时开关看起来「点了没反应」）
+    const meAvatar = localMe().avatarSrc;
     const rows = (this.data.rows || []).map(function (row) {
       return Object.assign({}, row, {
         name: allowed ? (row.rawName || "用户") : "用户***",
-        avatar: allowed ? (row.rawAvatar || "") : ""
+        // 自己的头像不受开关影响，理由同 loadBoard
+        avatar: row.me ? (row.rawAvatar || meAvatar) : (allowed ? (row.rawAvatar || "") : "")
       });
     });
     const myRow = rows.filter(function (r) { return r.me; })[0];
@@ -185,6 +195,13 @@ Page({
       rows: rows,
       myName: myRow ? myRow.name : "用户***"
     });
+  },
+
+  // 我的头像加载失败（本地文件被系统清掉 / 云文件被删）：换另一份，别留个破图
+  onMeAvatarError() {
+    const me = this.data.me || {};
+    const fallback = me.avatar && me.avatarCloud ? me.avatarCloud : "";
+    this.setData({ me: Object.assign({}, me, { avatar: "", avatarSrc: fallback }) });
   },
 
   onShareAppMessage() {

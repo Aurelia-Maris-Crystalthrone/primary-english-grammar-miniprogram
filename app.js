@@ -1,6 +1,7 @@
 const { getProfile } = require("./utils/store");
 const session = require("./utils/session");
 const cloud = require("./utils/cloud");
+const account = require("./utils/account");
 const config = require("./utils/config");
 
 App({
@@ -56,6 +57,7 @@ App({
       if (result && result.ok && result.user) {
         const saved = session.save(result.user);
         this.globalData.user = saved;
+        this.restoreAvatar(result.user.avatar);
         return saved;
       }
       this.globalData.user = null;
@@ -67,6 +69,14 @@ App({
     });
   },
 
+  // 换设备或清缓存后本机没有头像，但云端档案里存着，回填云 fileID 当兜底显示
+  restoreAvatar(cloudAvatar) {
+    const url = String(cloudAvatar || "");
+    if (!/^(cloud:\/\/|https:\/\/)/.test(url)) return;
+    if (account.current().avatarCloud === url) return;
+    account.update({ avatarCloud: url });
+  },
+
   syncName(nickName) {
     if (!cloud.enabled() || !nickName) return Promise.resolve(null);
     return cloud.updateProfile({ nickName: nickName }).then((result) => {
@@ -76,6 +86,33 @@ App({
         return saved;
       }
       return null;
+    }).catch(function () {
+      return null;
+    });
+  },
+
+  // 选完头像上云：先传云存储换 fileID，再写云端档案。返回 { fileID, profileOk }，
+  // 调用方据此决定提示文案。上传失败只影响「上榜」，本地头像照常保存，所以全 catch 成 null。
+  syncAvatar(filePath, extHint) {
+    if (!cloud.enabled() || !filePath) return Promise.resolve(null);
+    const self = this;
+    // 连点换头像时只认最后一次：先发的请求回来晚了，不该把新头像覆盖成旧的
+    const seq = (this._avatarSeq || 0) + 1;
+    this._avatarSeq = seq;
+
+    return cloud.uploadAvatar(filePath, extHint).then(function (up) {
+      if (!up || !up.fileID || seq !== self._avatarSeq) return null;
+      account.update({ avatarCloud: up.fileID });
+      return cloud.updateProfile({ avatar: up.fileID }).then(function (result) {
+        if (seq !== self._avatarSeq) return null;
+        if (result && result.ok && result.user) {
+          self.globalData.user = session.save(result.user);
+        }
+        return { fileID: up.fileID, profileOk: Boolean(result && result.ok) };
+      }, function () {
+        // 档案写失败不挡上榜：排行榜只认 grammar_scores，页面还会再推一次积分
+        return { fileID: up.fileID, profileOk: false };
+      });
     }).catch(function () {
       return null;
     });

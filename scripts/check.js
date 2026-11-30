@@ -5,6 +5,9 @@ const root = path.resolve(__dirname, "..");
 
 const storage = {};
 
+// 头像相关的文件系统调用都记下来，断言「换头像有没有把旧文件清掉」
+const fsCalls = [];
+
 global.wx = {
   getStorageSync(key) { return storage[key] === undefined ? "" : storage[key]; },
   setStorageSync(key, value) { storage[key] = value; },
@@ -16,7 +19,27 @@ global.wx = {
   navigateBack() { lastNav = "back"; },
   showToast(options) { lastToast = options.title; },
   showModal(options) { lastModal = options.title; if (options.success) options.success({ confirm: true }); },
-  pageScrollTo() {}
+  pageScrollTo() {},
+  env: { USER_DATA_PATH: "wxfile://usr" },
+  canIUse() { return true; },
+  getFileSystemManager() {
+    return {
+      saveFile(options) {
+        fsCalls.push({ type: "save", temp: options.tempFilePath });
+        options.success({ savedFilePath: "wxfile://usr/avatar-" + fsCalls.length + ".jpg" });
+      },
+      unlink(options) {
+        fsCalls.push({ type: "unlink", path: options.filePath });
+        if (options.success) options.success({});
+      }
+    };
+  },
+  chooseMedia(options) {
+    options.success({ tempFiles: [{ tempFilePath: "wxfile://tmp/album.png" }] });
+  },
+  getPrivacySetting(options) {
+    options.success({ needAuthorization: true });
+  }
 };
 
 let lastNav = "";
@@ -337,6 +360,63 @@ check("排行榜兜底头像与常量一致", (function () {
   return wxml.indexOf("🐣") >= 0 && wxml.indexOf("🙂") < 0;
 })(), "榜单里还留着另一个默认头像");
 
+/* ---------------- 头像 ---------------- */
+const lb = require(path.join(root, "utils/leaderboard.js"));
+const sessionCheck = require(path.join(root, "utils/session.js"));
+const cloudCheck = require(path.join(root, "utils/cloud.js"));
+
+check("云头像字段不会被白名单丢掉", (function () {
+  account.update({ avatarCloud: "cloud://env/me-1.jpg" });
+  return account.current().avatarCloud === "cloud://env/me-1.jpg";
+})(), account.current().avatarCloud);
+check("本机头像与云头像能同时存", (function () {
+  account.update({ avatar: "wxfile://usr/a.jpg", avatarCloud: "cloud://env/a.jpg" });
+  const user = account.current();
+  return user.avatar === "wxfile://usr/a.jpg" && user.avatarCloud === "cloud://env/a.jpg";
+})(), JSON.stringify(account.current()));
+
+check("选微信头像后落到用户目录", (function () {
+  lastToast = "";
+  profile.onChooseAvatar({ detail: { avatarUrl: "wxfile://tmp/wx.jpg" } });
+  return account.current().avatar === "wxfile://usr/avatar-1.jpg" && lastToast.indexOf("已保存") >= 0;
+})(), account.current().avatar + " / " + lastToast);
+check("换头像会清掉上一个本机文件", (function () {
+  profile.onChooseFromAlbum();
+  const unlinked = fsCalls.filter(function (c) { return c.type === "unlink"; });
+  return account.current().avatar === "wxfile://usr/avatar-2.jpg" &&
+    unlinked.length === 1 && unlinked[0].path === "wxfile://usr/avatar-1.jpg";
+})(), JSON.stringify(fsCalls));
+check("没拿到图片时给出提示", (function () {
+  lastToast = "";
+  profile.onChooseAvatar({ detail: {} });
+  return lastToast.indexOf("没拿到图片") >= 0;
+})(), lastToast);
+check("本机图没了就退回云端那份", (function () {
+  account.update({ avatar: "", avatarCloud: "cloud://env/back.jpg" });
+  profile.refresh();
+  return profile.data.user.avatarSrc === "cloud://env/back.jpg";
+})(), profile.data.user.avatarSrc);
+check("本机图在时优先用本机图", (function () {
+  account.update({ avatar: "wxfile://usr/local.jpg", avatarCloud: "cloud://env/back.jpg" });
+  profile.refresh();
+  return profile.data.user.avatarSrc === "wxfile://usr/local.jpg";
+})(), profile.data.user.avatarSrc);
+
+sessionCheck.clear();
+check("上榜参数优先用显式传入的值", (function () {
+  const p = lb.buildPayload(42, { nickName: "小明", avatarUrl: "cloud://a.jpg" });
+  return p.score === 42 && p.nickName === "小明" && p.avatarUrl === "cloud://a.jpg";
+})(), JSON.stringify(lb.buildPayload(42, { nickName: "小明", avatarUrl: "cloud://a.jpg" })));
+check("没传就取本机的云头像", (function () {
+  account.update({ avatarCloud: "cloud://env/me.jpg" });
+  return lb.buildPayload(42).avatarUrl === "cloud://env/me.jpg";
+})(), lb.buildPayload(42).avatarUrl);
+check("本机路径绝不往云上送", (function () {
+  account.update({ avatar: "wxfile://usr/x.jpg", avatarCloud: "" });
+  return lb.buildPayload(42).avatarUrl === "";
+})(), lb.buildPayload(42).avatarUrl);
+check("云封装暴露头像上传", typeof cloudCheck.uploadAvatar === "function");
+
 /* ---------------- 讲义 ---------------- */
 const handout = require(path.join(root, "utils/handout.js"));
 let handoutLevels = 0;
@@ -382,6 +462,7 @@ require(path.join(root, "app.js"));
 const loginApp = registeredApp;
 check("app 暴露静默登录", Boolean(loginApp && typeof loginApp.silentLogin === "function"), "缺 silentLogin");
 check("app 暴露昵称同步", Boolean(loginApp && typeof loginApp.syncName === "function"), "缺 syncName");
+check("app 暴露头像同步", Boolean(loginApp && typeof loginApp.syncAvatar === "function"), "缺 syncAvatar");
 
 /* ---------------- 重置 ---------------- */
 growth.onReset();

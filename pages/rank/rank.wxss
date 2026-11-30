@@ -33,6 +33,29 @@
   background: #2E2A26;
 }
 
+.rk-me__avatar {
+  width: 72rpx;
+  height: 72rpx;
+  flex: none;
+  margin-right: 20rpx;
+  border-radius: 50%;
+  background: #F4E9D6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.rk-me__avatar-img {
+  width: 72rpx;
+  height: 72rpx;
+}
+
+.rk-me__avatar-emoji {
+  font-size: 34rpx;
+  line-height: 1;
+}
+
 .rk-me__left,
 .rk-me__right {
   flex: 1;

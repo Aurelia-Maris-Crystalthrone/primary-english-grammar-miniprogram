@@ -13,6 +13,9 @@ function blankUser(id) {
     id: id || "u1",
     name: "",
     avatar: "",
+    // 云存储 fileID。avatar 是本机路径，离线可显示；这个才是能上排行榜的那份，
+    // 两个字段分开存：image 组件吃不了 wxfile:// 之外的公网渲染，云函数也只认 cloud://。
+    avatarCloud: "",
     emoji: DEFAULT_AVATAR,
     phone: "",
     phoneMasked: "",
@@ -20,12 +23,15 @@ function blankUser(id) {
   };
 }
 
+// 白名单重建：漏写一个字段，它每次 current() 都会被丢掉。
+// avatarCloud 就是踩过这个坑的字段，改这里必须同步改 blankUser。
 function pickUser(raw) {
   if (!raw || typeof raw !== "object") return blankUser();
   return {
     id: raw.id || "u1",
     name: typeof raw.name === "string" ? raw.name : "",
     avatar: typeof raw.avatar === "string" ? raw.avatar : "",
+    avatarCloud: typeof raw.avatarCloud === "string" ? raw.avatarCloud : "",
     emoji: raw.emoji || DEFAULT_AVATAR,
     phone: typeof raw.phone === "string" ? raw.phone : "",
     phoneMasked: typeof raw.phoneMasked === "string" ? raw.phoneMasked : "",

@@ -2,12 +2,23 @@
   <include src="../../templates/stage-gate.wxml" />
 
   <block wx:if="{{stageAvailable}}">
+  <view wx:if="{{needPrivacy}}" class="me-privacy">
+    <text class="me-privacy__text">用微信头像或相册前，需要先同意隐私协议</text>
+    <button class="me-privacy__btn" open-type="agreePrivacyAuthorization" bindagreeprivacyauthorization="onAgreePrivacy">去同意</button>
+  </view>
+
   <view class="me-hero">
-    <button class="me-avatar" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
-      <image wx:if="{{user.avatar}}" class="me-avatar__img" src="{{user.avatar}}" mode="aspectFill" />
+    <!-- 两个分支只差外层容器：能支持 chooseAvatar 就用微信头像，否则退回相册，不留死按钮 -->
+    <button wx:if="{{canChooseAvatar}}" class="me-avatar" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+      <image wx:if="{{user.avatarSrc}}" class="me-avatar__img" src="{{user.avatarSrc}}" mode="aspectFill" binderror="onAvatarError" />
       <text wx:else class="me-avatar__emoji">{{user.emoji}}</text>
       <text class="me-avatar__badge">换</text>
     </button>
+    <view wx:else class="me-avatar" bindtap="onChooseFromAlbum">
+      <image wx:if="{{user.avatarSrc}}" class="me-avatar__img" src="{{user.avatarSrc}}" mode="aspectFill" binderror="onAvatarError" />
+      <text wx:else class="me-avatar__emoji">{{user.emoji}}</text>
+      <text class="me-avatar__badge">换</text>
+    </view>
     <view class="me-hero__body">
       <input
         class="me-name"
@@ -20,6 +31,10 @@
         bindconfirm="onNameBlur"
       />
       <text class="me-hero__sub">一台手机一位学员 · 数据只存在这台手机</text>
+      <text class="me-hero__alt" bindtap="onChooseFromAlbum">从相册选一张</text>
+      <text wx:if="{{avatarStatus === 'saving'}}" class="me-hero__status">正在同步到排行榜…</text>
+      <text wx:elif="{{avatarStatus === 'pending'}}" class="me-hero__status">已保存 · 完成一轮练习后上榜</text>
+      <text wx:elif="{{avatarStatus === 'local'}}" class="me-hero__status" bindtap="onRetryAvatar">只在本机 · 点此重试上榜</text>
     </view>
   </view>
 

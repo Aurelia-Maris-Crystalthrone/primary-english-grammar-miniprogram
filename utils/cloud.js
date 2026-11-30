@@ -72,6 +72,36 @@ function logoutRemote() {
   return Promise.resolve(null);
 }
 
+// 头像上云：chooseAvatar 给的是本机路径，云函数白名单只认 cloud:// 与 https://，
+// 所以必须先传云存储换 fileID。
+// 路径里用 openid 不用 account.id —— 后者恒为 u1，会让所有用户互相覆盖头像。
+function uploadAvatar(filePath, ext) {
+  if (!init()) return Promise.reject(new Error("cloud-disabled"));
+  return ensureSession().then(function (result) {
+    if (!result || !result.ok || !result.user || !result.user.openid) {
+      throw new Error("no-openid");
+    }
+    const openid = result.user.openid;
+    const safe = /^(jpe?g|png|webp)$/i.test(ext || "") ? String(ext).toLowerCase() : "jpg";
+    // 带时间戳：image 组件按 fileID 缓存，覆盖同名文件容易还显示旧图
+    const cloudPath = "avatars/" + openid + "-" + Date.now() + "." + safe;
+    return new Promise(function (resolve, reject) {
+      wx.cloud.uploadFile({
+        cloudPath: cloudPath,
+        filePath: filePath,
+        success: function (res) {
+          if (!res || !res.fileID) {
+            reject(new Error("no-file-id"));
+            return;
+          }
+          resolve({ fileID: res.fileID, openid: openid });
+        },
+        fail: reject
+      });
+    });
+  });
+}
+
 module.exports = {
   enabled: enabled,
   init: init,
@@ -79,5 +109,6 @@ module.exports = {
   updateProfile: updateProfile,
   loginPhone: loginPhone,
   ensureSession: ensureSession,
-  logoutRemote: logoutRemote
+  logoutRemote: logoutRemote,
+  uploadAvatar: uploadAvatar
 };

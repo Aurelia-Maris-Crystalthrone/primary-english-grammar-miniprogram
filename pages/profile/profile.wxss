@@ -86,6 +86,54 @@
   color: #9A8F7C;
 }
 
+/* 相册兜底入口：真机上微信头像被打不开时，这里是唯一的出路，所以要用金色强调出来 */
+.me-hero__alt {
+  align-self: flex-start;
+  font-size: 22rpx;
+  color: #8A6A46;
+  text-decoration: underline;
+}
+
+.me-hero__status {
+  font-size: 20rpx;
+  color: #8A6A46;
+}
+
+.me-privacy {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 20rpx 24rpx;
+  margin-bottom: 20rpx;
+  background: #F7F3EA;
+  border: 1rpx solid #EDE4D3;
+  border-radius: 20rpx;
+}
+
+.me-privacy__text {
+  flex: 1;
+  font-size: 22rpx;
+  line-height: 1.5;
+  color: #6F6B63;
+}
+
+.me-privacy__btn {
+  flex: none;
+  margin: 0;
+  padding: 0 22rpx;
+  height: 56rpx;
+  line-height: 56rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+  background: #8A6A46;
+  border-radius: 999rpx;
+}
+
+.me-privacy__btn::after {
+  border: none;
+}
+
 .me-phone {
   display: flex;
   align-items: center;
