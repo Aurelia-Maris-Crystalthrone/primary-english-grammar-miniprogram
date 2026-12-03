@@ -329,6 +329,12 @@ check("37 关都有讲义", handoutLevels === datasetCheck.LEVELS.length, handou
 check("讲义总页数 60", handoutPages === 60, handoutPages);
 check("讲义路径指向分包", handout.viewerUrl("sweet-junior-upper-01").indexOf("/handouts/b1/viewer/viewer") === 0,
   handout.viewerUrl("sweet-junior-upper-01"));
+const handoutViewer = require(path.join(root, "utils/handout-viewer.js"));
+const viewerPage = handoutViewer.createPage("b1");
+viewerPage.setData = function (patch) { Object.keys(patch).forEach((key) => { viewerPage.data[key] = patch[key]; }); };
+viewerPage.onLoad({ levelId: "sweet-junior-upper-01" });
+check("讲义分包页面可加载且有页图", viewerPage.data.total === 3 && viewerPage.data.pages.length === 3,
+  viewerPage.data.total);
 
 /* ---------------- 登录态（微信静默登录） ---------------- */
 const session = require(path.join(root, "utils/session.js"));

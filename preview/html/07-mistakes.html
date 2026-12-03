@@ -287,6 +287,40 @@ view, text, scroll-view, button, input {
 .safe-bottom {
   height: 0px;
 }
+
+/* ---------- 未开放学段的统一占位（templates/stage-gate.wxml） ---------- */
+.stage-gate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 28px 17px;
+}
+
+.stage-gate__tag {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  font-weight: 600;
+  color: #8A6A46;
+}
+
+.stage-gate__title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #2E2A26;
+}
+
+.stage-gate__desc {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #7A7368;
+}
+
+.stage-gate__btn {
+  margin-top: 6px;
+  align-self: flex-start;
+}
 .mistakes {
   padding-top: 10px;
 }
@@ -484,6 +518,9 @@ view, text, scroll-view, button, input {
   display: inline-flex;
 }
 </style></head><body><div class="phone"><div class="phone__nav"><div class="phone__nav-title">错题本</div></div><div class="phone__scroll"><div class="page-body"><div class="page mistakes">
+  <include src="../../templates/stage-gate.wxml"></include>
+
+  
   <div class="mk-head">
     <span class="eyebrow">WRONG BOOK</span>
     <div class="mk-head__row">
@@ -636,7 +673,7 @@ view, text, scroll-view, button, input {
           <div class="mk-card__remove" data-id="XSC-B1-01-012">移出</div>
         </div>
       </div><div class="mk-card">
-        <span class="mk-card__prompt">Everyone in our class ___ (have) a dictionary. We ___ (use) them every day.</span>
+        <span class="mk-card__prompt">Mrs Li ___ (have) a red skirt.</span>
         <span class="mk-card__node">have / has</span>
         <div class="mk-card__meta">
           <span class="mk-card__times">错 1 次</span>
@@ -644,14 +681,14 @@ view, text, scroll-view, button, input {
         </div>
         <div class="mk-card__answer">
           <span class="mk-card__answer-label">最近作答</span>
-          <span class="mk-card__answer-value">are / have</span>
+          <span class="mk-card__answer-value">are having</span>
         </div>
         <div class="mk-card__actions">
           <div class="mk-card__actions-left">
-            <div class="mk-card__btn" data-id="XSC-B1-02-067">重做这道</div>
-            <div class="mk-card__btn mk-card__btn--soft" data-id="XSC-B1-02-067" data-node="VERB.HAVE_HAS" data-level="sweet-junior-upper-02">练 5 道同类题</div>
+            <div class="mk-card__btn" data-id="XSC-B1-02-057">重做这道</div>
+            <div class="mk-card__btn mk-card__btn--soft" data-id="XSC-B1-02-057" data-node="VERB.HAVE_HAS" data-level="sweet-junior-upper-02">练 5 道同类题</div>
           </div>
-          <div class="mk-card__remove" data-id="XSC-B1-02-067">移出</div>
+          <div class="mk-card__remove" data-id="XSC-B1-02-057">移出</div>
         </div>
       </div><div class="mk-card">
         <span class="mk-card__prompt">The rabbit can ___ (jump) high.</span>
@@ -694,5 +731,6 @@ view, text, scroll-view, button, input {
   
 
   
+  
 </div>
-</div></div><div class="phone__tabbar"><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-home.png" /><span>学习台</span></div><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-map.png" /><span>语法地图</span></div><div class="phone__tab phone__tab--active"><img src="file://E:/primary-english-grammar-miniprogram/images/tab-mistakes.png" /><span>错题本</span></div><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-growth.png" /><span>成长</span></div><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-me.png" /><span>我的</span></div></div></div></body></html>
+</div></div><div class="phone__tabbar"><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-home.png" /><span>学习台</span></div><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-rank.png" /><span>排行榜</span></div><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-map.png" /><span>语法地图</span></div><div class="phone__tab phone__tab--active"><img src="file://E:/primary-english-grammar-miniprogram/images/tab-mistakes.png" /><span>错题本</span></div><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-me.png" /><span>我的</span></div></div></div></body></html>

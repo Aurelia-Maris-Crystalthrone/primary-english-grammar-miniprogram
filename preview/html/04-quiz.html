@@ -287,6 +287,40 @@ view, text, scroll-view, button, input {
 .safe-bottom {
   height: 0px;
 }
+
+/* ---------- 未开放学段的统一占位（templates/stage-gate.wxml） ---------- */
+.stage-gate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 28px 17px;
+}
+
+.stage-gate__tag {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  font-weight: 600;
+  color: #8A6A46;
+}
+
+.stage-gate__title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #2E2A26;
+}
+
+.stage-gate__desc {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #7A7368;
+}
+
+.stage-gate__btn {
+  margin-top: 6px;
+  align-self: flex-start;
+}
 .quiz {
   padding-top: 10px;
 }
@@ -640,43 +674,37 @@ view, text, scroll-view, button, input {
 
     <div class="card qa">
       <div class="qa__meta">
-        <span class="pill pill--red">困难</span>
+        <span class="pill pill--gold">中等</span>
         <span class="pill pill--outline">课程练习</span>
       </div>
 
       <div class="qa__prompt">
         
           
-          <span>Everyone in our class </span>
+          <span>Mrs Li </span>
         
           <span class="qa__blank">___</span>
           
         
           
-          <span> (have) a dictionary. We </span>
-        
-          <span class="qa__blank">___</span>
-          
-        
-          
-          <span> (use) them every day.</span>
+          <span> (have) a red skirt.</span>
         
       </div>
-      <span class="qa__hint">这道题不止一个空，选项按顺序用 “/” 分开。</span>
+      
 
       <div class="options">
         <div class="option   " data-key="A">
           <span class="option__key">A</span>
-          <span class="option__text">are / have</span>
+          <span class="option__text">are having</span>
         </div><div class="option   " data-key="B">
           <span class="option__key">B</span>
-          <span class="option__text">is / has</span>
+          <span class="option__text">has</span>
         </div><div class="option   " data-key="C">
           <span class="option__key">C</span>
-          <span class="option__text">has / are</span>
+          <span class="option__text">had</span>
         </div><div class="option   " data-key="D">
           <span class="option__key">D</span>
-          <span class="option__text">has / use</span>
+          <span class="option__text">have</span>
         </div>
       </div>
 

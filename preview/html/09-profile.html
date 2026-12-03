@@ -287,6 +287,40 @@ view, text, scroll-view, button, input {
 .safe-bottom {
   height: 0px;
 }
+
+/* ---------- 未开放学段的统一占位（templates/stage-gate.wxml） ---------- */
+.stage-gate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 28px 17px;
+}
+
+.stage-gate__tag {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  font-weight: 600;
+  color: #8A6A46;
+}
+
+.stage-gate__title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #2E2A26;
+}
+
+.stage-gate__desc {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #7A7368;
+}
+
+.stage-gate__btn {
+  margin-top: 6px;
+  align-self: flex-start;
+}
 .me {
   padding-top: 10px;
 }
@@ -598,6 +632,9 @@ view, text, scroll-view, button, input {
   line-height: 1.6;
 }
 </style></head><body><div class="phone"><div class="phone__nav"><div class="phone__nav-title">我的</div></div><div class="phone__scroll"><div class="page-body"><div class="page me">
+  <include src="../../templates/stage-gate.wxml"></include>
+
+  
   <div class="me-hero">
     <button class="me-avatar">
       
@@ -645,8 +682,8 @@ view, text, scroll-view, button, input {
     <div class="entry">
       <div class="entry__icon">榜</div>
       <div class="entry__body">
-        <span class="entry__title">积分排行榜</span>
-        <span class="entry__desc">我的积分 · 班级榜</span>
+        <span class="entry__title">排行榜</span>
+        <span class="entry__desc">积分榜 · 考试掌握题数榜 · 班级榜</span>
       </div>
       <span class="entry__arrow">→</span>
     </div>
@@ -669,5 +706,6 @@ view, text, scroll-view, button, input {
   </div>
 
   <span class="me-foot">题库随包下发，不联网也能练 · 开通云开发后自动用微信登录同步</span>
+  
 </div>
-</div></div><div class="phone__tabbar"><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-home.png" /><span>学习台</span></div><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-map.png" /><span>语法地图</span></div><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-mistakes.png" /><span>错题本</span></div><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-growth.png" /><span>成长</span></div><div class="phone__tab phone__tab--active"><img src="file://E:/primary-english-grammar-miniprogram/images/tab-me.png" /><span>我的</span></div></div></div></body></html>
+</div></div><div class="phone__tabbar"><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-home.png" /><span>学习台</span></div><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-rank.png" /><span>排行榜</span></div><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-map.png" /><span>语法地图</span></div><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-mistakes.png" /><span>错题本</span></div><div class="phone__tab phone__tab--active"><img src="file://E:/primary-english-grammar-miniprogram/images/tab-me.png" /><span>我的</span></div></div></div></body></html>

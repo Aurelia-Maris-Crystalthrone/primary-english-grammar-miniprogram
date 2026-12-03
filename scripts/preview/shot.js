@@ -1,7 +1,13 @@
 // 用 Playwright(Edge) 给预览页截图，方便没有打开开发者工具时也能核对版式
 const fs = require("fs");
 const path = require("path");
-const { chromium } = require("E:/primary-english-grammar-handoff-20261012/node_modules/playwright");
+// 优先用网页版项目自带的 Playwright；网页项目不在本机时用 E 盘的 playwright-core + 系统 Edge
+let chromium;
+try {
+  ({ chromium } = require("E:/primary-english-grammar-handoff-20261012/node_modules/playwright"));
+} catch (error) {
+  ({ chromium } = require("E:/dev-tools/preview-tools/node_modules/playwright-core"));
+}
 const { renderPage } = require("./render");
 
 const ROOT = path.resolve(__dirname, "../..");
@@ -113,11 +119,12 @@ account.update({ name: "小语", emoji: "🦊" });
 for (let i = 0; i < 3; i += 1) store.recordSession();
 
 /* ---------- 各页面 ---------- */
+// 与 app.json 的 tabBar 顺序保持一致
 const TABS = [
   { icon: "images/tab-home.png", text: "学习台" },
+  { icon: "images/tab-rank.png", text: "排行榜" },
   { icon: "images/tab-map.png", text: "语法地图" },
   { icon: "images/tab-mistakes.png", text: "错题本" },
-  { icon: "images/tab-growth.png", text: "成长" },
   { icon: "images/tab-me.png", text: "我的" }
 ];
 
@@ -132,7 +139,7 @@ shots.push({
 const mapPage = openPage("pages/map/map.js");
 shots.push({
   name: "02-map",
-  html: renderPage({ page: "pages/map/map", data: mapPage.data, title: "语法地图", tabs: TABS, activeTab: 1 })
+  html: renderPage({ page: "pages/map/map", data: mapPage.data, title: "语法地图", tabs: TABS, activeTab: 2 })
 });
 
 const levelPage = openPage("pages/level/level.js", { id: "sweet-junior-upper-01" });
@@ -183,13 +190,13 @@ shots.push({
 const mistakesPage = openPage("pages/mistakes/mistakes.js");
 shots.push({
   name: "07-mistakes",
-  html: renderPage({ page: "pages/mistakes/mistakes", data: mistakesPage.data, title: "错题本", tabs: TABS, activeTab: 2 })
+  html: renderPage({ page: "pages/mistakes/mistakes", data: mistakesPage.data, title: "错题本", tabs: TABS, activeTab: 3 })
 });
 
 const growthPage = openPage("pages/growth/growth.js");
 shots.push({
   name: "08-growth",
-  html: renderPage({ page: "pages/growth/growth", data: growthPage.data, title: "成长", tabs: TABS, activeTab: 3 })
+  html: renderPage({ page: "pages/growth/growth", data: growthPage.data, title: "成长", back: true })
 });
 
 const profilePage = openPage("pages/profile/profile.js");
@@ -201,7 +208,7 @@ shots.push({
 const rankPage = openPage("pages/rank/rank.js");
 shots.push({
   name: "10-rank",
-  html: renderPage({ page: "pages/rank/rank", data: rankPage.data, title: "排行榜", back: true })
+  html: renderPage({ page: "pages/rank/rank", data: rankPage.data, title: "排行榜", tabs: TABS, activeTab: 1 })
 });
 
 const handoutPage = openPage("handouts/b1/viewer/viewer.js", { levelId: "sweet-junior-upper-01" });

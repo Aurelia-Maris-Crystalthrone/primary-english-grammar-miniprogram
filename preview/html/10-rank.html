@@ -287,6 +287,40 @@ view, text, scroll-view, button, input {
 .safe-bottom {
   height: 0px;
 }
+
+/* ---------- 未开放学段的统一占位（templates/stage-gate.wxml） ---------- */
+.stage-gate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 28px 17px;
+}
+
+.stage-gate__tag {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  font-weight: 600;
+  color: #8A6A46;
+}
+
+.stage-gate__title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #2E2A26;
+}
+
+.stage-gate__desc {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #7A7368;
+}
+
+.stage-gate__btn {
+  margin-top: 6px;
+  align-self: flex-start;
+}
 .rank {
   padding-top: 10px;
 }
@@ -310,39 +344,16 @@ view, text, scroll-view, button, input {
   line-height: 1.65;
 }
 
-.seg {
-  display: flex;
-  padding: 3px;
-  border-radius: 499.5px;
-  background: #F1ECE1;
-  margin-bottom: 13px;
-}
-
-.seg__item {
-  flex: 1;
-  height: 32px;
-  border-radius: 499.5px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12.5px;
-  color: #7A7368;
-  font-weight: 600;
-}
-
-.seg__item--on {
-  background: #FFFFFF;
-  color: #2E2A26;
-  box-shadow: 0 1px 4px rgba(46, 42, 38, 0.08);
-}
-
+/* ---------- 我的排名 ---------- */
 .rk-me {
+  position: sticky;
+  top: 0;
+  z-index: 5;
   display: flex;
   align-items: center;
   padding: 15px 16px;
   border-radius: 14px;
   background: #2E2A26;
-  margin-bottom: 13px;
 }
 
 .rk-me__left,
@@ -381,12 +392,38 @@ view, text, scroll-view, button, input {
   color: #B9B0A2;
 }
 
+.rk-me__empty {
+  font-size: 15px;
+  color: #FBF6EC;
+  font-weight: 600;
+}
+
 .rk-me__divider {
   width: 0.5px;
   height: 31px;
   background: rgba(251, 246, 236, 0.18);
 }
 
+.rk-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 2px 13px;
+}
+
+.rk-meta__time {
+  font-size: 10.5px;
+  color: #8A6A46;
+  font-weight: 600;
+}
+
+.rk-meta__hint {
+  font-size: 10px;
+  color: #B3AEA4;
+}
+
+/* ---------- 榜单列表 ---------- */
 .rk-list {
   display: flex;
   flex-direction: column;
@@ -403,9 +440,14 @@ view, text, scroll-view, button, input {
   border: 0.5px solid #EFE9DD;
 }
 
-.rk-row--me {
+.rk-row--top {
   border-color: #D9C49A;
   background: #FFFDF8;
+}
+
+.rk-row--me {
+  border-color: #B9975B;
+  background: #F9F3E6;
 }
 
 .rk-row__no {
@@ -494,147 +536,135 @@ view, text, scroll-view, button, input {
   color: #B3AEA4;
 }
 
-.rk-add {
-  margin-top: 14px;
-}
-
-.rk-tip {
-  display: block;
-  margin-top: 9px;
-  font-size: 10px;
-  color: #B3AEA4;
-  line-height: 1.6;
+.rk-more {
+  padding: 15px 0 5px;
   text-align: center;
+  font-size: 10.5px;
+  color: #B3AEA4;
 }
 
-.cloud {
+/* ---------- 空态 / 异常态 ---------- */
+.rk-state {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 7px;
+  padding: 24px 16px;
 }
 
-.cloud__title {
+.rk-state__title {
   font-size: 15px;
   font-weight: 700;
   color: #2E2A26;
 }
 
-.cloud__sub {
+.rk-state__desc {
   font-size: 11.5px;
   color: #7A7368;
-  line-height: 1.65;
+  line-height: 1.7;
 }
 
-.cloud__step {
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  margin-top: 2px;
-}
-
-.cloud__step-no {
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  background: #F4E9D6;
-  color: #7A5C33;
-  font-size: 10px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  margin-top: 2px;
-}
-
-.cloud__step-text {
-  font-size: 11px;
-  color: #5F594F;
-  line-height: 1.6;
-  flex: 1;
-}
-
-.cloud__foot {
+.rk-state__btn {
   margin-top: 5px;
-  font-size: 10px;
-  color: #B3AEA4;
+  align-self: flex-start;
 }
 
-.cloud-state {
-  padding: 45px 16px;
+.rk-consent {
   display: flex;
-  flex-direction: column;
   align-items: center;
   gap: 10px;
-  text-align: center;
+  margin-top: 18px;
+  padding: 12px 13px;
+  border: 0.5px solid #EFE9DD;
+  border-radius: 10px;
+  background: #FFFFFF;
 }
 
-.cloud-state__btn {
-  display: inline-flex;
-}
-
-.cloud-footer {
+.rk-consent__text {
+  flex: 1;
   display: flex;
-  justify-content: space-between;
-  margin-top: 17px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
-.cloud-footer__link {
-  font-size: 11.5px;
-  color: #8A6A46;
+.rk-consent__title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #2E2A26;
 }
-</style></head><body><div class="phone"><div class="phone__nav"><div class="phone__nav-back">‹</div><div class="phone__nav-title">排行榜</div></div><div class="phone__scroll"><div class="page-body"><div class="page rank">
+
+.rk-consent__desc {
+  font-size: 10px;
+  color: #9A8F7C;
+  line-height: 1.5;
+}
+
+.rk-contact {
+  margin-top: 12px;
+}
+
+.rk-foot {
+  display: block;
+  margin-top: 12px;
+  text-align: center;
+  font-size: 10px;
+  color: #B3AEA4;
+  line-height: 1.6;
+}
+</style></head><body><div class="phone"><div class="phone__nav"><div class="phone__nav-title">排行榜</div></div><div class="phone__scroll"><div class="page-body"><div class="page rank">
   <div class="rk-head">
-    <span class="eyebrow">LEADERBOARD</span>
-    <span class="rk-head__title serif">积分排行榜</span>
-    <span class="rk-head__sub">积分只来自练习行为：通关一关 +10，修正一道错题 +3，完成一轮 +5。</span>
+    <span class="eyebrow">GLOBAL LEADERBOARD</span>
+    <span class="rk-head__title serif">排行榜</span>
+    <span class="rk-head__sub">全站用户总榜 · 按最高分排序 · 共 0 人上榜</span>
   </div>
 
-  <div class="seg">
-    <div class="seg__item seg__item--on" data-tab="local">我的成绩</div>
-    <div class="seg__item " data-tab="cloud">班级榜</div>
-  </div>
-
-  
-    <div class="rk-me">
-      <div class="rk-me__left">
-        <span class="rk-me__label">我的积分</span>
-        <div class="rk-me__rank">
-          <span class="rk-me__no serif">80</span>
-          <span class="rk-me__unit">分</span>
-        </div>
-      </div>
-      <div class="rk-me__divider"></div>
-      <div class="rk-me__right">
-        <span class="rk-me__label">连续学习</span>
-        <div class="rk-me__rank">
-          <span class="rk-me__no serif">1</span>
-          <span class="rk-me__unit">天</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="rk-list">
-      <div class="rk-row rk-row--me">
+  <div class="rk-me">
+    <div class="rk-me__left">
+      <span class="rk-me__label">我的排名</span>
+      <div class="rk-me__rank">
         
-        <div class="rk-row__avatar rk-row__avatar--emoji">🦊</div>
-        <div class="rk-row__body">
-          <div class="rk-row__name-line">
-            <span class="rk-row__name">小语</span>
-            <span class="rk-row__tag">本机</span>
-          </div>
-          <span class="rk-row__meta">通关 4 / 37 关 · 作答 30 道 · 待巩固 9 道</span>
-        </div>
-        <div class="rk-row__score">
-          <span class="rk-row__points">80</span>
-          <span class="rk-row__points-unit">分</span>
-        </div>
+        <span class="rk-me__empty">暂未上榜</span>
       </div>
     </div>
+    <div class="rk-me__divider"></div>
+    <div class="rk-me__right">
+      <span class="rk-me__label">我的积分</span>
+      <div class="rk-me__rank">
+        <span class="rk-me__no serif">80</span>
+        <span class="rk-me__unit">分</span>
+      </div>
+    </div>
+  </div>
 
-    <span class="rk-tip">一台手机一位学员，积分只来自这台手机的练习记录。想和同学排名，切到「班级榜」。</span>
+  <div class="rk-meta">
+    <span class="rk-meta__time">更新时间 —</span>
+    <span class="rk-meta__hint">练习结算后自动更新</span>
+  </div>
+
+  <div class="card rk-state">
+    <span class="rk-state__title">线上排行榜未开通</span>
+    <span class="rk-state__desc">全站榜需要云开发：在 utils/config.js 配置环境 ID，创建 grammar_scores 集合，并部署 getLeaderboard、uploadScore 两个云函数。当前本机成长积分 80 分只保存在这台手机，不计入线上榜单。</span>
+    <button class="btn btn--ghost btn--sm rk-state__btn">重试</button>
+  </div>
+
   
 
   
+
+  
+
+  
+
+  <div class="rk-consent">
+    <div class="rk-consent__text">
+      <span class="rk-consent__title">在榜单展示我的昵称和头像</span>
+      <span class="rk-consent__desc">关闭时显示「用户***」与默认头像，可随时修改</span>
+    </div>
+    <switch></switch>
+  </div>
+
+  <button class="btn btn--ghost rk-contact">问题反馈 / 申诉</button>
+  <span class="rk-foot">分数以云端记录为准 · 榜单不展示手机号与 OpenID</span>
 </div>
-</div></div></div></body></html>
+</div></div><div class="phone__tabbar"><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-home.png" /><span>学习台</span></div><div class="phone__tab phone__tab--active"><img src="file://E:/primary-english-grammar-miniprogram/images/tab-rank.png" /><span>排行榜</span></div><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-map.png" /><span>语法地图</span></div><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-mistakes.png" /><span>错题本</span></div><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-me.png" /><span>我的</span></div></div></div></body></html>

@@ -287,6 +287,40 @@ view, text, scroll-view, button, input {
 .safe-bottom {
   height: 0px;
 }
+
+/* ---------- 未开放学段的统一占位（templates/stage-gate.wxml） ---------- */
+.stage-gate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 28px 17px;
+}
+
+.stage-gate__tag {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  font-weight: 600;
+  color: #8A6A46;
+}
+
+.stage-gate__title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #2E2A26;
+}
+
+.stage-gate__desc {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #7A7368;
+}
+
+.stage-gate__btn {
+  margin-top: 6px;
+  align-self: flex-start;
+}
 .home {
   padding-top: 8px;
 }
@@ -533,6 +567,167 @@ view, text, scroll-view, button, input {
   font-size: 14px;
 }
 
+.promo {
+  margin-top: 22px;
+  padding: 0;
+  overflow: hidden;
+  background: #FDFBF7;
+}
+
+/* 1. 顶部导航条 */
+.promo__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 44px;
+  padding: 0 10px;
+  background: #2F3A42;
+}
+
+.promo__nav-brand {
+  flex: none;
+  font-size: 11px;
+  font-weight: 600;
+  color: #FFFFFF;
+  white-space: nowrap;
+}
+
+.promo__nav-menu {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  white-space: nowrap;
+}
+
+.promo__nav-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+}
+
+.promo__nav-item {
+  font-size: 10px;
+  color: #A9B6BE;
+  white-space: nowrap;
+}
+
+/* 2. 网站截图承载区 */
+.promo__shot {
+  background: #FBF6EC;
+}
+
+.promo__shot-img {
+  width: 100%;
+  display: block;
+}
+
+/* 3. 品牌标题 */
+.promo__body {
+  padding: 20px 14px 14px;
+}
+
+.promo__brand {
+  display: block;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
+  color: #3A2F1F;
+}
+
+/* 4. 特点标签 */
+.promo__panel {
+  margin-top: 15px;
+  padding: 12px 9px;
+  border: 0.5px solid #E4D6BE;
+  border-radius: 9px;
+  background: #F7F3EA;
+}
+
+.promo__tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+}
+
+.promo__tag {
+  padding: 5px 13px;
+  border-radius: 499.5px;
+  background: #F1E9DB;
+  color: #7A5C33;
+  font-size: 11px;
+}
+
+/* 5. 课程网格 */
+.promo__grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
+  margin-top: 13px;
+}
+
+.promo__cell {
+  height: 56px;
+  padding: 0 6px;
+  border: 0.5px solid #E4D6BE;
+  border-radius: 8px;
+  background: #F7F3EA;
+  color: #3A2F1F;
+  font-size: 13.5px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.promo__badge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #8A6A46;
+  color: #FBF6EC;
+  font-size: 11.5px;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+/* 6. 方向说明 */
+.promo__note {
+  display: block;
+  margin-top: 12px;
+  text-align: center;
+  font-size: 11px;
+  color: #9A8F7C;
+}
+
+/* 7. 复制链接按钮 */
+.promo__btn {
+  height: 44px;
+  margin-top: 14px;
+  border-radius: 7px;
+  background: #8A6A46;
+  color: #FFFDF8;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.promo__btn:active {
+  background: #755732;
+}
+
 .foot {
   display: block;
   text-align: center;
@@ -541,99 +736,177 @@ view, text, scroll-view, button, input {
   color: #B3AEA4;
   letter-spacing: 0.5px;
 }
+
+/* ---------- 小学内容归属 ---------- */
+.stage-owner {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 2px 0 12px;
+}
+
+.stage-owner__tag {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: 499.5px;
+  background: #E8F0DA;
+  color: #4E6B32;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.stage-owner__text {
+  font-size: 10.5px;
+  color: #8A8375;
+}
+
 </style></head><body><div class="phone"><div class="phone__nav"><div class="phone__nav-title">学习台</div></div><div class="phone__scroll"><div class="page-body"><div class="page home">
   <div class="brand-row">
     <div class="brand">
       <div class="brand__mark">Aa</div>
       <div class="brand__text">
         <span class="brand__name">伴随英语</span>
-        <span class="brand__sub">小学语法</span>
+        <span class="brand__sub">小学</span>
       </div>
     </div>
-    <span class="brand__date">10月18日 · 周日</span>
+    <span class="brand__date">12月3日 · 周四</span>
   </div>
 
-  <div class="today card">
-    <span class="eyebrow">TODAY'S STUDY DESK</span>
-    <div class="today__head">
-      <span class="today__title serif">今天想练什么？</span>
-      <span class="today__percent">11%</span>
+  
+  
+    <div class="stage-owner">
+      <span class="stage-owner__tag">小学</span>
+      <span class="stage-owner__text">六册课程 · 37 关 · 4145 道题</span>
     </div>
-    <span class="today__sub">已通关 4 / 37 关 · 待巩固 8 道错题</span>
-    <div class="progress today__bar">
-      <div class="progress__bar" style="width:11%"></div>
+
+    <div class="today card">
+      <span class="eyebrow">TODAY'S STUDY DESK</span>
+      <div class="today__head">
+        <span class="today__title serif">今天想练什么？</span>
+        <span class="today__percent">11%</span>
+      </div>
+      <span class="today__sub">已通关 4 / 37 关 · 待巩固 8 道错题</span>
+      <div class="progress today__bar">
+        <div class="progress__bar" style="width:11"></div>
+      </div>
+      <div class="today__stats">
+        <div class="today__stat">
+          <span class="today__num">20</span>
+          <span class="today__label">今日答题</span>
+        </div>
+        <div class="today__stat">
+          <span class="today__num">80<span class="today__unit">%</span></span>
+          <span class="today__label">今日正确</span>
+        </div>
+        <div class="today__stat">
+          <span class="today__num">1</span>
+          <span class="today__label">连续天数</span>
+        </div>
+        <div class="today__stat">
+          <span class="today__num">75</span>
+          <span class="today__label">成长积分</span>
+        </div>
+      </div>
     </div>
-    <div class="today__stats">
-      <div class="today__stat">
-        <span class="today__num">20</span>
-        <span class="today__label">今日答题</span>
+
+    <div class="mission">
+      <span class="mission__eyebrow">CURRENT MISSION</span>
+      <span class="mission__level">初级上 · 阶段二 · 第 6 关</span>
+      <span class="mission__name">不定冠词 a 与 an 二兄弟</span>
+      <span class="mission__reason">按六册顺序，这一关是接下来的内容。</span>
+      <div class="mission__foot">
+        <span class="mission__meta">题库 78 道 · 每轮 10 道</span>
+        <div class="mission__btn">开始这一关 →</div>
       </div>
-      <div class="today__stat">
-        <span class="today__num">80<span class="today__unit">%</span></span>
-        <span class="today__label">今日正确</span>
+    </div>
+
+    <div class="section-head">
+      <span class="section-head__title">学习闭环</span>
+      <span class="section-head__note">过一关 → 刷题 → 错题重做</span>
+    </div>
+
+    <div class="entries">
+      <div class="entry">
+        <div class="entry__icon">册</div>
+        <div class="entry__body">
+          <span class="entry__title">六册课程路线</span>
+          <span class="entry__desc">37 个知识点关卡，一关一关往后解锁</span>
+        </div>
+        <span class="entry__arrow">→</span>
       </div>
-      <div class="today__stat">
-        <span class="today__num">1</span>
-        <span class="today__label">连续天数</span>
+      <div class="entry">
+        <div class="entry__icon">错</div>
+        <div class="entry__body">
+          <span class="entry__title">错题本</span>
+          <span class="entry__desc">8 道待巩固 · 按错误次数分难度</span>
+        </div>
+        <span class="entry__arrow">→</span>
       </div>
-      <div class="today__stat">
-        <span class="today__num">75</span>
-        <span class="today__label">成长积分</span>
+      <div class="entry">
+        <div class="entry__icon">长</div>
+        <div class="entry__body">
+          <span class="entry__title">成长记录</span>
+          <span class="entry__desc">积分、徽章与六册进度</span>
+        </div>
+        <span class="entry__arrow">→</span>
       </div>
+      <div class="entry">
+        <div class="entry__icon">榜</div>
+        <div class="entry__body">
+          <span class="entry__title">排行榜</span>
+          <span class="entry__desc">全站用户总榜 · 我的排名 · 练习后自动更新</span>
+        </div>
+        <span class="entry__arrow">→</span>
+      </div>
+    </div>
+
+    <span class="foot">共 6 册 · 37 关 · 题库 4145 道</span>
+  
+
+  <div class="promo card">
+    <div class="promo__nav">
+      <span class="promo__nav-brand">一贯制自学编程教学平台</span>
+      <div class="promo__nav-menu">
+        <div class="promo__nav-row">
+          <span class="promo__nav-item">课程介绍</span>
+          <span class="promo__nav-item">网站教程</span>
+          <span class="promo__nav-item">Q&amp;A</span>
+          <span class="promo__nav-item">学员作品</span>
+          <span class="promo__nav-item">学员心得</span>
+          <span class="promo__nav-item">设置</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="promo__shot">
+      <img class="promo__shot-img" src="file://E:/primary-english-grammar-miniprogram/images/site-hero.png"></img>
+    </div>
+
+    <div class="promo__body">
+      <span class="promo__brand">zerocode.xin · 自学编程教学平台</span>
+
+      <div class="promo__panel">
+        <div class="promo__tags">
+          <span class="promo__tag">一贯制</span>
+          <span class="promo__tag">零基础</span>
+          <span class="promo__tag">项目制</span>
+          <span class="promo__tag">全免费</span>
+          <span class="promo__tag">纯线上</span>
+        </div>
+      </div>
+
+      <div class="promo__grid">
+        <div class="promo__cell">软件开发</div>
+        <div class="promo__cell">高性能计算</div>
+        <div class="promo__cell">人工智能应用</div>
+        <div class="promo__cell">AI 产品开发</div>
+        <div class="promo__badge">课程</div>
+      </div>
+
+      <span class="promo__note">AI 产品开发方向：游戏 · 视频 · 软件等</span>
+
+      <div class="promo__btn">复制链接</div>
     </div>
   </div>
-
-  <div class="mission">
-    <span class="mission__eyebrow">CURRENT MISSION</span>
-    <span class="mission__level">初级上 · 阶段二 · 第 6 关</span>
-    <span class="mission__name">不定冠词 a 与 an 二兄弟</span>
-    <span class="mission__reason">按六册顺序，这一关是接下来的内容。</span>
-    <div class="mission__foot">
-      <span class="mission__meta">题库 78 道 · 每轮 10 道</span>
-      <div class="mission__btn">开始这一关 →</div>
-    </div>
-  </div>
-
-  <div class="section-head">
-    <span class="section-head__title">学习闭环</span>
-    <span class="section-head__note">过一关 → 刷题 → 错题重做</span>
-  </div>
-
-  <div class="entries">
-    <div class="entry">
-      <div class="entry__icon">册</div>
-      <div class="entry__body">
-        <span class="entry__title">六册课程路线</span>
-        <span class="entry__desc">37 个知识点关卡，一关一关往后解锁</span>
-      </div>
-      <span class="entry__arrow">→</span>
-    </div>
-    <div class="entry">
-      <div class="entry__icon">错</div>
-      <div class="entry__body">
-        <span class="entry__title">错题本</span>
-        <span class="entry__desc">8 道待巩固 · 按错误次数分难度</span>
-      </div>
-      <span class="entry__arrow">→</span>
-    </div>
-    <div class="entry">
-      <div class="entry__icon">长</div>
-      <div class="entry__body">
-        <span class="entry__title">成长记录</span>
-        <span class="entry__desc">积分、徽章与六册进度</span>
-      </div>
-      <span class="entry__arrow">→</span>
-    </div>
-    <div class="entry">
-      <div class="entry__icon">榜</div>
-      <div class="entry__body">
-        <span class="entry__title">积分排行榜</span>
-        <span class="entry__desc">我的积分 · 开通后可加入班级榜</span>
-      </div>
-      <span class="entry__arrow">→</span>
-    </div>
-  </div>
-
-  <span class="foot">共 6 册 · 37 关 · 题库 4145 道</span>
 </div>
-</div></div><div class="phone__tabbar"><div class="phone__tab phone__tab--active"><img src="file://E:/primary-english-grammar-miniprogram/images/tab-home.png" /><span>学习台</span></div><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-map.png" /><span>语法地图</span></div><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-mistakes.png" /><span>错题本</span></div><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-growth.png" /><span>成长</span></div><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-me.png" /><span>我的</span></div></div></div></body></html>
+</div></div><div class="phone__tabbar"><div class="phone__tab phone__tab--active"><img src="file://E:/primary-english-grammar-miniprogram/images/tab-home.png" /><span>学习台</span></div><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-rank.png" /><span>排行榜</span></div><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-map.png" /><span>语法地图</span></div><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-mistakes.png" /><span>错题本</span></div><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-me.png" /><span>我的</span></div></div></div></body></html>

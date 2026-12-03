@@ -143,7 +143,7 @@ python scripts/build-handouts.py     # 需要 PyMuPDF + Pillow
 ```bash
 node scripts/check.js           # 109 项页面逻辑断言（含服务端排行榜规则）
 node scripts/validate.js        # 文件齐全、JSON、WXML 标签与插值配对、主包/分包体积、讲义图片
-node scripts/preview/shot.js    # 用本机 Edge + 网页项目的 Playwright 出预览图
+node scripts/preview/shot.js    # 用本机 Edge 出预览图（Playwright 缺失时回退到 E:\dev-tools\preview-tools 的 playwright-core）
 node scripts/make-icons.py      # 重新生成 tabBar 图标（可选，需 Pillow）
 ```
 

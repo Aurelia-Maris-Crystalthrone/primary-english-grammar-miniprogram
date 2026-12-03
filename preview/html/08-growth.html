@@ -287,6 +287,40 @@ view, text, scroll-view, button, input {
 .safe-bottom {
   height: 0px;
 }
+
+/* ---------- 未开放学段的统一占位（templates/stage-gate.wxml） ---------- */
+.stage-gate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 28px 17px;
+}
+
+.stage-gate__tag {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  font-weight: 600;
+  color: #8A6A46;
+}
+
+.stage-gate__title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #2E2A26;
+}
+
+.stage-gate__desc {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #7A7368;
+}
+
+.stage-gate__btn {
+  margin-top: 6px;
+  align-self: flex-start;
+}
 .growth {
   padding-top: 10px;
 }
@@ -546,7 +580,10 @@ view, text, scroll-view, button, input {
   font-size: 10px;
   color: #C0B9AC;
 }
-</style></head><body><div class="phone"><div class="phone__nav"><div class="phone__nav-title">成长</div></div><div class="phone__scroll"><div class="page-body"><div class="page growth">
+</style></head><body><div class="phone"><div class="phone__nav"><div class="phone__nav-back">‹</div><div class="phone__nav-title">成长</div></div><div class="phone__scroll"><div class="page-body"><div class="page growth">
+  <include src="../../templates/stage-gate.wxml"></include>
+
+  
   <div class="gw-head">
     <span class="eyebrow">GROWTH RECORD</span>
     <span class="gw-head__title serif">成长记录</span>
@@ -677,8 +714,8 @@ view, text, scroll-view, button, input {
 
   <div class="gw-actions">
     <div class="gw-action">
-      <span class="gw-action__text">积分排行榜</span>
-      <span class="gw-action__meta">本机榜 · 班级榜</span>
+      <span class="gw-action__text">排行榜</span>
+      <span class="gw-action__meta">积分榜 · 掌握题数榜 · 班级榜</span>
     </div>
     <div class="gw-action">
       <span class="gw-action__text">关于题库</span>
@@ -691,5 +728,6 @@ view, text, scroll-view, button, input {
   </div>
 
   <span class="gw-foot">数据保存在这台手机上 · 开通云开发后可加入班级榜</span>
+  
 </div>
-</div></div><div class="phone__tabbar"><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-home.png" /><span>学习台</span></div><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-map.png" /><span>语法地图</span></div><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-mistakes.png" /><span>错题本</span></div><div class="phone__tab phone__tab--active"><img src="file://E:/primary-english-grammar-miniprogram/images/tab-growth.png" /><span>成长</span></div><div class="phone__tab "><img src="file://E:/primary-english-grammar-miniprogram/images/tab-me.png" /><span>我的</span></div></div></div></body></html>
+</div></div></div></body></html>
