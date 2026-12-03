@@ -10,7 +10,6 @@ const SEP = "\u001f";
 const STAGES = curriculum.stages;
 const PHASES = curriculum.phases;
 const LEVELS = curriculum.levels;
-const CATEGORIES = catalog.categories;
 const NODES = catalog.nodes;
 
 const STAGE_BY_ID = {};
@@ -195,7 +194,6 @@ module.exports = {
   STAGES: STAGES,
   PHASES: PHASES,
   LEVELS: LEVELS,
-  CATEGORIES: CATEGORIES,
   NODES: NODES,
   LESSONS: lessons,
   STAGE_BY_ID: STAGE_BY_ID,

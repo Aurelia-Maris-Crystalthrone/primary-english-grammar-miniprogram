@@ -37,9 +37,8 @@ Page({
     mission: null,
     today: { count: 0, accuracy: 0, streak: 0 },
     stats: { questions: 0, levels: 0, stages: 0 },
-    stage: null,          // 阶段展示模型（utils/stages.viewModel()）
-    stageAvailable: true, // 当前阶段是否有真实内容（目前仅小学为 true）
-    categories: []        // 语法地图分类（仅小学阶段有）
+    stage: null,          // 学段展示模型（utils/stages.viewModel()）
+    stageAvailable: true  // 当前只有小学学段
   },
 
   onShow() {
@@ -67,17 +66,15 @@ Page({
     const activity = store.activityStats();
     const growth = store.growthSummary();
 
-    // 现有题库（六册关卡 + 语法地图）只挂在「小学」下面
-    const mission = view.available ? this.pickMission(levels, cleared) : null;
-    const categories = view.available ? this.buildCategories() : [];
+    // 全部题库（六册关卡 + 语法地图）都属于小学
+    const mission = this.pickMission(levels, cleared);
     const questionCount = dataset.RAW_META.total;
-    view.contentSummary = levels.length + " 关 · " + questionCount + " 道题 · 8 大语法分类";
+    view.contentSummary = levels.length + " 关 · " + questionCount + " 道题";
     if (view.available) view.stageDesc = "六册课程 · " + view.contentSummary;
 
     this.setData({
       stage: view,
       stageAvailable: view.available,
-      categories: categories,
       dateLabel: format.dateLabel(),
       clearedCount: clearedCount,
       totalLevels: levels.length,
@@ -100,42 +97,6 @@ Page({
     if (typeof wx !== "undefined" && wx.setNavigationBarTitle) {
       wx.setNavigationBarTitle({ title: "伴随英语 · " + view.stageLabel });
     }
-  },
-
-  // 学习台按「语法地图」分类重组（目前内容全部属于小学）
-  buildCategories() {
-    const attempts = store.attemptRecords();
-    const sorted = dataset.CATEGORIES.slice().sort(function (a, b) {
-      return (a.displayOrder || 0) - (b.displayOrder || 0);
-    });
-
-    return sorted.map(function (category) {
-      const nodes = dataset.NODES.filter(function (node) {
-        return node.categoryId === category.id;
-      });
-      const seen = {};
-      const ids = [];
-      nodes.forEach(function (node) {
-        dataset.questionsForNode(node.id).forEach(function (question) {
-          if (seen[question.id]) return;
-          seen[question.id] = 1;
-          ids.push(question.id);
-        });
-      });
-
-      let practiced = 0;
-      ids.forEach(function (id) { if (attempts[id]) practiced += 1; });
-
-      return {
-        id: category.id,
-        title: category.title,
-        icon: category.icon || "✦",
-        nodeCount: nodes.length,
-        questionCount: ids.length,
-        practiced: practiced,
-        percent: format.percent(practiced, ids.length)
-      };
-    });
   },
 
   // 推荐：线性闯关下「当前该练的那一关」（已解锁且未通过）
@@ -173,41 +134,6 @@ Page({
       label: label,
       cleared: Boolean(cleared[target.id])
     };
-  },
-
-  onSelectStage(event) {
-    const id = event.currentTarget.dataset.id;
-    if (!this.data.stage || id === this.data.stage.stageId) return;
-    stages.select(id);
-    this.refresh();
-  },
-
-  onSelectSub(event) {
-    const id = event.currentTarget.dataset.id;
-    if (!this.data.stage || id === this.data.stage.subId) return;
-    stages.selectSub(id);
-    this.refresh();
-  },
-
-  onSelectChild(event) {
-    const id = event.currentTarget.dataset.id;
-    if (!this.data.stage || id === this.data.stage.childId) return;
-    stages.selectChild(id);
-    this.refresh();
-  },
-
-  onBackToPrimary() {
-    stages.select("primary");
-    this.refresh();
-  },
-
-  // 按语法分类进入练习（quiz.js 的 mode=category，题目池实时去重）
-  onOpenCategory(event) {
-    const id = event.currentTarget.dataset.id;
-    if (!id) return;
-    wx.navigateTo({
-      url: "/pages/quiz/quiz?mode=category&categoryId=" + encodeURIComponent(id) + "&amount=10"
-    });
   },
 
   onStartMission() {

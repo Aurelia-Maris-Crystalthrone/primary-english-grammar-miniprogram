@@ -7,8 +7,7 @@ const SOURCE_LABEL = {
   level: "随堂练习",
   phase: "阶段挑战",
   mistake: "错题重做",
-  similar: "同类题",
-  category: "分类练习"
+  similar: "同类题"
 };
 
 const TONE_CLASS = {
@@ -42,7 +41,6 @@ Page({
     this.levelId = options.levelId ? decodeURIComponent(options.levelId) : "";
     this.phaseId = options.phaseId ? decodeURIComponent(options.phaseId) : "";
     this.nodeId = options.nodeId ? decodeURIComponent(options.nodeId) : "";
-    this.categoryId = options.categoryId ? decodeURIComponent(options.categoryId) : "";
     this.excludeId = options.excludeId ? decodeURIComponent(options.excludeId) : "";
     this.ids = options.ids ? decodeURIComponent(options.ids).split(",").filter(Boolean) : [];
     this.amount = Number(options.amount) || quiz.DEFAULT_AMOUNT;
@@ -102,27 +100,6 @@ Page({
       const nodeName = nodeId ? dataset.nodeName(nodeId) : "";
       title = nodeName || "同类题";
       subtitle = "同一个语法点换 " + items.length + " 道 · 做对就移出错题本";
-    } else if (mode === "category") {
-      // 语法地图分类练习：把该分类下所有知识点涉及的题目合并去重后抽题
-      const categoryId = this.categoryId;
-      const category = dataset.CATEGORIES.filter(function (c) { return c.id === categoryId; })[0];
-      if (!category) {
-        this.setData({ empty: true, title: "分类不存在" });
-        return;
-      }
-      const seen = {};
-      const catPool = [];
-      dataset.NODES.forEach(function (node) {
-        if (node.categoryId !== categoryId) return;
-        dataset.questionsForNode(node.id).forEach(function (question) {
-          if (seen[question.id]) return;
-          seen[question.id] = 1;
-          catPool.push(question);
-        });
-      });
-      items = quiz.buildRound(catPool, this.amount, store.attemptRecords());
-      title = category.title;
-      subtitle = "本分类 " + catPool.length + " 道题 · 每轮 " + items.length + " 道";
     }
 
     if (!items.length) {
@@ -275,11 +252,6 @@ Page({
       message = "同一个语法点的 " + summary.total + " 道题，一次做对 " + summary.correct + " 道。做对的错题已经移出错题本。";
       primaryLabel = "再练 5 道同类题";
       secondaryLabel = "回错题本";
-    } else if (this.mode === "category") {
-      headline = "分类练习完成";
-      message = "本轮 " + summary.total + " 道题，一次做对 " + summary.correct + " 道。累计成长积分已同步到全站排行榜。";
-      primaryLabel = "再练一轮";
-      secondaryLabel = "回语法地图";
     } else {
       headline = "错题重做完成";
       message = "本轮 " + summary.total + " 道错题，做对 " + summary.correct + " 道。做对的题已经从错题本移出。";

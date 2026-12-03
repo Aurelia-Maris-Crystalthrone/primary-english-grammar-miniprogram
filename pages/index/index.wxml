@@ -10,49 +10,7 @@
     <text class="brand__date">{{dateLabel}}</text>
   </view>
 
-  <!-- 阶段选择：一级；选中「大学」时展开二级，选中「考研」再展开英语一/二 -->
-  <view class="stage-picker" wx:if="{{stage}}">
-    <scroll-view class="stage-picker__row" scroll-x enable-flex show-scrollbar="{{false}}">
-      <view
-        wx:for="{{stage.stages}}"
-        wx:key="id"
-        class="stage-picker__item {{item.active ? 'stage-picker__item--active' : ''}}"
-        data-id="{{item.id}}"
-        bindtap="onSelectStage"
-      >
-        <text class="stage-picker__name">{{item.name}}</text>
-        <text wx:if="{{!item.available}}" class="stage-picker__badge">待建</text>
-      </view>
-    </scroll-view>
-
-    <view class="stage-picker__subs" wx:if="{{stage.showSub}}">
-      <view
-        wx:for="{{stage.subStages}}"
-        wx:key="id"
-        class="stage-picker__sub {{item.active ? 'stage-picker__sub--active' : ''}}"
-        data-id="{{item.id}}"
-        bindtap="onSelectSub"
-      >
-        <text class="stage-picker__sub-name">{{item.name}}</text>
-        <text class="stage-picker__sub-desc">{{item.sub}}</text>
-      </view>
-    </view>
-
-    <view class="stage-picker__children" wx:if="{{stage.showChild}}">
-      <text class="stage-picker__children-label">考试方向</text>
-      <view
-        wx:for="{{stage.children}}"
-        wx:key="id"
-        class="stage-picker__child {{item.active ? 'stage-picker__child--active' : ''}}"
-        data-id="{{item.id}}"
-        bindtap="onSelectChild"
-      >{{item.name}}</view>
-    </view>
-
-    <text class="stage-picker__note">{{stage.stageDesc}}</text>
-  </view>
-
-  <!-- 现有题库、语法地图、六册关卡全部挂在「小学」下 -->
+  <!-- 全部题库、语法地图、六册关卡都属于小学 -->
   <block wx:if="{{stageAvailable}}">
     <view class="stage-owner">
       <text class="stage-owner__tag">小学</text>
@@ -100,32 +58,6 @@
       </view>
     </view>
 
-    <!-- 学习台按语法地图分类：数据全部来自 catalog.js + questions.js 实测 -->
-    <view class="section-head">
-      <text class="section-head__title">语法地图 · 按分类练</text>
-      <text class="section-head__note">{{categories.length}} 大分类 · 点卡片直接抽题</text>
-    </view>
-
-    <view class="cat-grid">
-      <view
-        class="cat"
-        wx:for="{{categories}}"
-        wx:key="id"
-        data-id="{{item.id}}"
-        bindtap="onOpenCategory"
-      >
-        <view class="cat__head">
-          <text class="cat__icon">{{item.icon}}</text>
-          <text class="cat__title">{{item.title}}</text>
-        </view>
-        <text class="cat__meta">{{item.nodeCount}} 个知识点 · {{item.questionCount}} 道题</text>
-        <view class="progress cat__bar">
-          <view class="progress__bar" style="width:{{item.percent}}"></view>
-        </view>
-        <text class="cat__progress">已练 {{item.practiced}} / {{item.questionCount}} 道</text>
-      </view>
-    </view>
-
     <view class="section-head">
       <text class="section-head__title">学习闭环</text>
       <text class="section-head__note">过一关 → 刷题 → 错题重做</text>
@@ -168,13 +100,6 @@
 
     <text class="foot">共 {{stats.stages}} 册 · {{stats.levels}} 关 · 题库 {{stats.questions}} 道</text>
   </block>
-
-  <!-- 其它学段暂时还没有题库 -->
-  <view wx:else class="card stage-empty">
-    <text class="stage-empty__title">{{stage.stageLabel}} · 内容建设中</text>
-    <text class="stage-empty__desc">这个学段的题库还在整理中，上线后会自动出现在这里。</text>
-    <button class="btn btn--ghost btn--sm stage-empty__btn" bindtap="onBackToPrimary">回到小学内容</button>
-  </view>
 
   <view class="promo card">
     <view class="promo__nav">

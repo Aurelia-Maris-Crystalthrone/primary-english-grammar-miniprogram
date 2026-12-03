@@ -1,6 +1,4 @@
-// 学段：小学 / 中学 / 大学 / 雅思 / 托福
-// 大学下分四六级、考研；考研再分英语一、英语二。
-// 现在只有小学有真题库，其余学段 available 一律 false。
+// 学段：只保留小学。全部题库、六册课程与语法地图都属于小学。
 const storage = require("./storage");
 
 const KEY = "grammar.stage.v1";
@@ -9,40 +7,10 @@ const STAGES = [
   {
     id: "primary",
     name: "小学",
-    desc: "六册语法闯关 · 8 大语法分类",
+    desc: "六册语法闯关",
     available: true,
     contentKey: "primary"
-  },
-  {
-    id: "middle",
-    name: "中学",
-    desc: "初中 / 高中语法体系",
-    available: false,
-    contentKey: ""
-  },
-  {
-    id: "university",
-    name: "大学",
-    desc: "大学英语考试方向",
-    available: false,
-    contentKey: "",
-    subStages: [
-      { id: "cet", name: "四六级", sub: "CET-4 / CET-6", available: false, contentKey: "" },
-      {
-        id: "kaoyan",
-        name: "考研",
-        sub: "英语一 / 英语二",
-        available: false,
-        contentKey: "",
-        children: [
-          { id: "eng1", name: "英语一", available: false, contentKey: "" },
-          { id: "eng2", name: "英语二", available: false, contentKey: "" }
-        ]
-      }
-    ]
-  },
-  { id: "ielts", name: "雅思", desc: "IELTS 语法与长难句", available: false, contentKey: "" },
-  { id: "toefl", name: "托福", desc: "TOEFL 语法与长难句", available: false, contentKey: "" }
+  }
 ];
 
 function findById(list, id) {
