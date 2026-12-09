@@ -186,7 +186,10 @@ handouts/b1…b6/                  讲义分包（页面 + pages/*.jpg）
 cloudfunctions/                  getLeaderboard / uploadScore（全站榜读写）、login（静默登录）、rank（旧体系，仅供自测）
 images/                          tabBar 图标（脚本生成）
 scripts/                         数据导出后处理、自测、静态检查、预览截图（不打包）
+push.bat / sync-github.bat       本机推送脚本（.gitignore 已忽略，不入库）
 ```
+
+> `push.bat` 与 `sync-github.bat` 是**只在这台机器上双击用的推送辅助脚本**：前者先提交工作区改动、再判断有无未推送的提交然后 `git push`；后者是更早的自动同步脚本。两个都写进了 `.gitignore`，**不进版本库**——换一台机器要自己准备，或者直接敲 `git push origin main`。它们用的是 `%~dp0` 相对定位，不含本机绝对路径。
 
 ## 后续可以接的东西
 
