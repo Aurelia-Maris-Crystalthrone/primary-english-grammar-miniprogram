@@ -11,3 +11,7 @@ project.private.config.json
 
 # 本地备份压缩包
 *.zip
+
+# 本机推送 / 同步脚本（只在这台机器上双击用，不入库）
+push.bat
+sync-github.bat
