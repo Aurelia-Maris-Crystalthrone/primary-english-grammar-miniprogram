@@ -203,22 +203,17 @@ function resolveNode(name) {
   return bestScore >= 0.75 ? best : null;
 }
 
-// 给提示词用的知识点名单（按分类分组，附上题量，便于模型优先挑有大题库的）
-function nodePromptLines() {
-  const byCategory = new Map();
-  dataset.NODES.forEach(function (node) {
-    const category = dataset.CATEGORIES.filter(function (item) {
-      return item.id === node.categoryId;
-    })[0];
-    const title = category ? category.title : "其他";
-    if (!byCategory.has(title)) byCategory.set(title, []);
-    byCategory.get(title).push(node.name);
-  });
+// 给提示词用的知识点名单
+// 数据层不再带分类（catalog 只留 nodes），所以平铺：每行 PROMPT_PER_LINE 个，
+// 一行太长的名单模型容易漏看，拆行只是排版，不额外造分类。
+const PROMPT_PER_LINE = 8;
 
+function nodePromptLines() {
+  const names = nodeNames();
   const lines = [];
-  byCategory.forEach(function (names, title) {
-    lines.push("· " + title + "：" + names.join("、"));
-  });
+  for (let i = 0; i < names.length; i += PROMPT_PER_LINE) {
+    lines.push("· " + names.slice(i, i + PROMPT_PER_LINE).join("、"));
+  }
   return lines;
 }
 

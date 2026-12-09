@@ -79,7 +79,7 @@ const PROMPT = [
 ].join("\n");
 
 /**
- * 把 61 个语法节点按分类分组附在提示词后面。
+ * 把 61 个语法节点平铺附在提示词后面。
  * 让模型从名单里挑词，判完就能直接对上教材，进度才加得到正确的知识点上。
  */
 function buildPrompt() {
@@ -87,7 +87,7 @@ function buildPrompt() {
   if (!lines.length) return PROMPT;
   return (
     PROMPT +
-    "\n\n这份名单是本小程序的全部语法知识点（按分类分组，先从这里挑，原样照抄）：\n" +
+    "\n\n这份名单是本小程序的全部语法知识点（先从这里挑，原样照抄）：\n" +
     lines.join("\n")
   );
 }

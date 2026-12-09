@@ -248,7 +248,7 @@ check("模型给近义说法能对上", (match.resolveNode("一般现在时第�
 check("乱写的知识点不硬套", match.resolveNode("火星语虚拟语气") === null, "乱认了节点");
 
 const lines = match.nodePromptLines();
-check("提示词名单按分类分组", lines.length === dataset.CATEGORIES.length && lines[0].indexOf("·") === 0,
+check("提示词名单把知识点铺开", lines.length === Math.ceil(match.nodeNames().length / 8) && lines[0].indexOf("·") === 0,
   lines.length + " 行");
 const allNames = match.nodeNames();
 check("节点名单 61 个", allNames.length === 61, allNames.length);
@@ -265,9 +265,9 @@ const parse = require(path.join(root, "utils/ocr/parse.js"));
 const repair = require(path.join(root, "utils/ocr/jsonRepair.js"));
 
 const built = prompt.buildPrompt();
-check("提示词带上了全部分类", dataset.CATEGORIES.every(function (c) {
-  return built.indexOf(c.title) >= 0;
-}), "有分类没进提示词");
+check("提示词带上了全部知识点", allNames.every(function (name) {
+  return built.indexOf(name) >= 0;
+}), "有知识点没进提示词");
 check("提示词给了空白题的输出结构", built.indexOf('"blanks"') >= 0, "没说清楚怎么给每个空");
 check("提示词要求照抄学生原文", built.indexOf("一个字都不要改") >= 0, "没强调照抄");
 check("提示词禁止参考老师的批改痕迹", built.indexOf("不作为判断依据") >= 0, "没禁止看老师的勾叉");
