@@ -8,7 +8,7 @@
 
 1. 打开微信开发者工具 →「导入项目」→ 目录选 `E:\primary-english-grammar-miniprogram`。
 2. `project.config.json` 已填 AppID `wx417a641714aad04e`；没有自己的 AppID 时用「测试号」也能预览（线上排行榜除外）。
-3. 主包约 1.41 MB（上限 2 MB），讲义图片拆成 6 个分包共 4.56 MB，总包 5.97 MB（上限 20 MB）。题目与讲义都随包，不联网也能用。
+3. 主包约 1.32 MB（上限 2 MB），讲义图片拆成 6 个分包共 4.56 MB，总包 5.88 MB（上限 20 MB）。题目与讲义都随包，不联网也能用。
 
 ## 页面与功能
 
@@ -156,7 +156,8 @@ python scripts/build-handouts.py     # 需要 PyMuPDF + Pillow
 ## 本地自测
 
 ```bash
-node scripts/check.js           # 109 项页面逻辑断言（含服务端排行榜规则）
+node scripts/check.js           # 127 项页面逻辑断言（含服务端排行榜规则）
+node scripts/check-ocr.js       # 186 项拍照批改断言（答案等价、题型判定、JSON 修复、判分结算）
 node scripts/validate.js        # 文件齐全、JSON、WXML 标签与插值配对、主包/分包体积、讲义图片
 node scripts/preview/shot.js    # 用本机 Edge 出预览图（Playwright 缺失时回退到 E:\dev-tools\preview-tools 的 playwright-core）
 node scripts/make-icons.py      # 重新生成 tabBar 图标（可选，需 Pillow）
